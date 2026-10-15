@@ -1,2 +1,5 @@
 # Editor settings specific to my machine
 .vscode/settings.json
+
+# Ignore my personal notes
+Notes.md
