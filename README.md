@@ -2,7 +2,7 @@
 
 A loot management tool for D&D Dungeon Masters. Browse official items, invent your own, and organize everything into folders for session prep. Not finding the right item? Generate something brand new, like a *Ladder of Infinity* or a *Spoon of Mild Regret*.
 
-> 🚧 Work in progress. This is a personal project for learning Ruby on Rails, Vue, and working with external APIs.
+> 🚧 Work in progress. This is a personal project for learning Ruby on Rails, Vue, and working with external APIs. It starts as a single-user tool for my own session prep, with room to grow into a multi-user app later.
 
 ## How It Works
 
@@ -44,9 +44,19 @@ A loot management tool for D&D Dungeon Masters. Browse official items, invent yo
 - [ ] AI-generated items using prepared prompts
 - [ ] AI toggle (AI or tables only)
 - [ ] Automatic fallback to tables when AI is unavailable
-- [ ] Usage limit on AI generations
+- [ ] Daily usage limit on AI generations, with a visible "generations left today" counter
 - [ ] Generation options (item type, rarity, tone)
 - [ ] Simple password protection
+
+### Future: Scaling to Other Users
+
+The app starts as a personal tool, but it's designed so it could grow. The main challenge is AI cost and rate limits, since every user would share the same API quota. Ideas for handling that:
+
+- [ ] **Pre-generated loot pool:** a background job asks the AI for items in bulk ahead of time and stores them. Clicking Generate pulls unseen items from the pool instantly, and the job refills it when it runs low.
+- [ ] **User accounts** so saved items and folders belong to each user
+- [ ] **Per-user AI limits** (e.g. a set number of fresh AI generations per day)
+- [ ] **Bring your own API key** for users who want more AI generations (stored encrypted, never sent back to the browser)
+- [ ] **Tables-only mode** for anonymous users, which costs nothing at any scale
 
 ## Architecture
 
@@ -61,6 +71,7 @@ Vue (browser)  →  Rails API  →  D&D 5e API    (official items)
 - **Browsing and generating** return items to the browser. Nothing is saved yet.
 - **Saving** writes the item into a folder in the database, tagged with where it came from.
 - The frontend only talks to the Rails API, so API keys stay on the server.
+- AI calls live behind a single generator class, so the AI provider can be swapped without touching the rest of the app.
 
 ## Tech Stack
 
