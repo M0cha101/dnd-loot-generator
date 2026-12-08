@@ -1,0 +1,1 @@
+# base_items:seed -> calls the importer to seed the base_items table
