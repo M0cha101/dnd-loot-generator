@@ -3,3 +3,6 @@
 
 # Ignore my personal notes
 Notes.md
+.env
+.env.*
+!.env.example
