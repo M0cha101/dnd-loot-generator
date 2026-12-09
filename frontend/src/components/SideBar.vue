@@ -12,6 +12,8 @@
 
 <script setup lang="ts">
 // *********** Load Libraries ************
+import { ref } from 'vue'
+import type { Folder } from '@/types/folder' // Import the Folder interface from the types folder
 
 // *********** Load Components ***********
 import Listbox from 'primevue/listbox'
@@ -23,6 +25,7 @@ import Button from 'primevue/button'
 // *********** Props *********************
 
 // *********** Variables *****************
+const folders = ref<Folder[]>([]) // Need to fetch folders from the backend and populate this list
 
 // *********** Computed Variables ********
 
@@ -54,6 +57,11 @@ import Button from 'primevue/button'
   border: none;
   box-shadow: none;
   background: transparent;
+}
+
+.sidebar {
+  background-color: #f5f5f5;
+  border-radius: 8px;
 }
 
 </style>
