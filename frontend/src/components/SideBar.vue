@@ -163,13 +163,19 @@ onMounted(loadFolders)
 .folder-option {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
+}
+
+.folder-option .pi {
+  font-size: 1rem;
 }
 
 .sidebar :deep(.p-listbox-option) {
+  padding: 0.75rem;
+  font-size: 1rem;
   border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  margin-bottom: 0.4rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
 }
 
 .sidebar :deep(.p-listbox-list) {

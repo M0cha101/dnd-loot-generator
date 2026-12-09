@@ -1,18 +1,18 @@
 <template>
-<div>
-  <div class="layout">
-  <SideBar class="sidebar" />
-  <main>
-    <PageTabs />
-    <router-view />
-  </main>
+  <div>
+    <div class="layout">
+      <SideBar class="sidebar" />
+      <main>
+        <PageTabs />
+        <router-view />
+      </main>
+    </div>
   </div>
-</div>
 </template>
 
 <script setup lang="ts">
-import PageTabs from './components/PageTabs.vue';
-import SideBar from './components/SideBar.vue';
+import PageTabs from './components/PageTabs.vue'
+import SideBar from './components/SideBar.vue'
 </script>
 
 <style scoped>
@@ -22,7 +22,7 @@ import SideBar from './components/SideBar.vue';
 }
 
 .sidebar {
-  width: 250px;
+  width: 300px;
   flex-shrink: 0;
   padding: 1rem;
   box-sizing: border-box;
