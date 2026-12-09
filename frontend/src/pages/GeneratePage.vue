@@ -1,11 +1,19 @@
 <template>
   <div>
-    <Button @click="generate" label="Generate" class="generate-button" />
+    <div class="header">
+      <div class="header-text">
+        <h1>Generate Loot</h1>
+        <p>Click the button below to generate random loot items.</p>
+      </div>
+      <div class="header-actions">
+        <Button @click="generate" label="Generate loot" class="generate-button" />
+      </div>
+    </div>
     <div class="item-grid">
       <Card v-for="item in items" :key="item.id" class="item-card">
         <template #title>{{ item.name }}</template>
         <template #subtitle>{{ item.category }}</template>
-        </Card>
+      </Card>
     </div>
   </div>
 </template>
@@ -44,4 +52,10 @@ async function generate() {
   margin-top: 1rem;
 }
 
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
 </style>
