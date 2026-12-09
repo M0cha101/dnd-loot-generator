@@ -26,6 +26,7 @@ import SideBar from './components/SideBar.vue';
   flex-shrink: 0;
   padding: 1rem;
   box-sizing: border-box;
+  max-height: 98vh;
 }
 
 main {
