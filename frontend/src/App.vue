@@ -1,25 +1,36 @@
 <template>
 <div>
+  <div class="layout">
   <SideBar class="sidebar" />
-  <router-view />
+  <main>
+    <PageTabs />
+    <router-view />
+  </main>
+  </div>
 </div>
 </template>
 
 <script setup lang="ts">
+import PageTabs from './components/PageTabs.vue';
 import SideBar from './components/SideBar.vue';
 </script>
 
 <style scoped>
-.sidebar {
-  width: 250px;
-  height: 100vh;
-  position: fixed;
-  top: 0;
-  left: 0;
-  padding: 1rem;
+.layout {
+  display: flex;
+  min-height: 100vh;
 }
 
-.sidebar :deep(.p-listbox) {
-  border: none;
+.sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  padding: 1rem;
+  box-sizing: border-box;
+}
+
+main {
+  flex: 1;
+  padding: 1rem;
+  margin-top: 2.25rem;
 }
 </style>
