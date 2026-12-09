@@ -1,6 +1,9 @@
 <template>
   <div class="sidebar">
-    <h1>Loot Generator</h1>
+    <div class="sidebar-title">
+      <ChestIcon :size="32" />
+      <h2>Loot Generator</h2>
+    </div>
     <Divider />
     <div class="folder-div">
       <h3>Folders</h3>
@@ -13,21 +16,21 @@
       />
     </div>
     <div v-if="isAdding" class="new-folder">
-      <InputText v-model="newFolderName" placeholder="Folder name" autofocus />
+      <InputText v-model="newFolderName" placeholder="Folder name" fluid autofocus />
       <div class="new-folder-actions">
-        <Button
-          @click="addFolder"
-          class="button"
-          size="small"
-          icon="pi pi-check"
-          aria-label="Add folder"
-        />
         <Button
           @click="cancelAdding"
           class="button"
           size="small"
           icon="pi pi-times"
           aria-label="Cancel"
+        />
+        <Button
+          @click="addFolder"
+          class="button"
+          size="small"
+          icon="pi pi-check"
+          aria-label="Add folder"
         />
       </div>
     </div>
@@ -36,7 +39,15 @@
       optionLabel="name"
       emptyMessage="No folders yet"
       class="folder-list"
-    />
+      scrollHeight="100%"
+    >
+      <template #option="{ option }">
+        <div class="folder-option">
+          <i class="pi pi-folder" />
+          <span>{{ option.name }}</span>
+        </div>
+      </template>
+    </Listbox>
   </div>
 </template>
 
@@ -51,6 +62,7 @@ import Listbox from 'primevue/listbox'
 import Divider from 'primevue/divider'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
+import ChestIcon from '@/components/icons/ChestIcon.vue' // Import the ChestIcon component
 
 // *********** Initialize Stores *********
 
@@ -105,6 +117,12 @@ onMounted(loadFolders)
   margin-bottom: 1rem;
 }
 
+.sidebar-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .button {
   border: 1px solid #ccc;
   background-color: #f9f9f9;
@@ -112,7 +130,8 @@ onMounted(loadFolders)
 }
 
 .folder-list {
-  width: 100%;
+  flex: 1;
+  min-height: 0;
 }
 
 .sidebar :deep(.p-listbox) {
@@ -122,6 +141,10 @@ onMounted(loadFolders)
 }
 
 .sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  box-sizing: border-box;
   background-color: #f5f5f5;
   border-radius: 8px;
 }
@@ -130,5 +153,26 @@ onMounted(loadFolders)
   display: flex;
   gap: 0.5rem;
   margin-top: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.new-folder-actions :deep(.p-button) {
+  flex: 1;
+}
+
+.folder-option {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar :deep(.p-listbox-option) {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  margin-bottom: 0.4rem;
+}
+
+.sidebar :deep(.p-listbox-list) {
+  padding: 0;
 }
 </style>
