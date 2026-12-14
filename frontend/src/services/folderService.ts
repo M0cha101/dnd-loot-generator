@@ -1,6 +1,5 @@
 import type { Folder } from '@/types/folder'
-
-const API_URL = 'http://localhost:3000/api'
+import { API_URL } from '@/services/api'
 
 // Index function to get all folders
 export async function getFolders(): Promise<Folder[]> {
