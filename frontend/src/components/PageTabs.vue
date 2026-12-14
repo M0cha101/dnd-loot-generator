@@ -36,9 +36,7 @@ const tabs = [
 
 // *********** Computed Variables ********
 // The current path if it's one of the tabs, otherwise undefined (e.g. on a folder page)
-const activeTab = computed(() =>
-  tabs.some((tab) => tab.route === route.path) ? route.path : undefined,
-)
+const activeTab = computed(() => (tabs.some((tab) => tab.route === route.path) ? route.path : ''))
 </script>
 
 <style scoped>

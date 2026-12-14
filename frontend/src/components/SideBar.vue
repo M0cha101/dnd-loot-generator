@@ -53,7 +53,34 @@
       <template #option="{ option }">
         <div class="folder-option">
           <i :class="option.id === selectedFolder?.id ? 'pi pi-folder-open' : 'pi pi-folder'" />
-          <span>{{ option.name }}</span>
+          <InputText
+            v-if="option.id === editingFolderId"
+            v-model="editName"
+            v-focus-select
+            size="small"
+            @keydown.enter="saveRename(option)"
+            @keydown.esc="cancelRename"
+            @blur="saveRename(option)"
+            @click.stop
+            @keydown.stop
+          />
+          <span v-else>{{ option.name }}</span>
+          <div class="folder-actions">
+            <Button
+              @click.stop="startRenaming(option)"
+              size="small"
+              icon="pi pi-pen-to-square"
+              variant="text"
+              aria-label="Edit folder"
+            />
+            <Button
+              @click.stop="removeFolder(option)"
+              size="small"
+              icon="pi pi-trash"
+              variant="text"
+              aria-label="Delete folder"
+            />
+          </div>
         </div>
       </template>
     </Listbox>
@@ -65,9 +92,10 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { Folder } from '@/types/folder'
+import { useConfirm } from 'primevue/useconfirm'
 
 // *********** Load Services *************
-import { createFolder, getFolders } from '@/services/folderService'
+import { createFolder, deleteFolder, getFolders, updateFolder } from '@/services/folderService'
 
 // *********** Load Components ***********
 import Listbox from 'primevue/listbox'
@@ -82,6 +110,16 @@ const router = useRouter()
 const folders = ref<Folder[]>([]) // Folders loaded from the backend
 const isAdding = ref(false) // Whether the "new folder" input is showing
 const newFolderName = ref('') // Text typed into the "new folder" input
+const editingFolderId = ref<number | null>(null) // The ID of the folder currently being renamed, or null if none
+const editName = ref('') // The new name being typed for the folder being renamed
+const confirm = useConfirm()
+
+const vFocusSelect = {
+  mounted: (el: HTMLInputElement) => {
+    el.focus()
+    el.select()
+  },
+}
 
 // *********** Computed Variables ********
 // The folder matching the current URL, or null when not on a folder page
@@ -120,6 +158,54 @@ function goToFolder(event: { value: Folder | null }) {
   if (event.value) {
     router.push(`/folders/${event.value.id}`)
   }
+}
+
+async function saveRename(folder: Folder) {
+  if (editingFolderId.value === null) return
+  const newName = editName.value.trim()
+  const oldName = folder.name
+  cancelRename()
+
+  if (!newName || newName === oldName) return
+
+  folder.name = newName // update the UI immediately
+  try {
+    await updateFolder(folder.id, newName) // then save in the background
+  } catch (error) {
+    folder.name = oldName // put it back if the save failed
+    console.error('Error renaming folder:', error)
+  }
+}
+
+function cancelRename() {
+  editingFolderId.value = null
+  editName.value = ''
+}
+
+function startRenaming(folder: Folder) {
+  editingFolderId.value = folder.id
+  editName.value = folder.name
+}
+
+function removeFolder(folder: Folder) {
+  confirm.require({
+    header: 'Delete folder',
+    message: `Delete "${folder.name}" and all its items? This can't be undone.`,
+    icon: 'pi pi-exclamation-triangle',
+    rejectProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+    acceptProps: { label: 'Delete', severity: 'danger' },
+    accept: async () => {
+      try {
+        await deleteFolder(folder.id)
+        folders.value = folders.value.filter((f) => f.id !== folder.id)
+        if (selectedFolder.value?.id === folder.id) {
+          router.push('/browse')
+        }
+      } catch (error) {
+        console.error('Error deleting folder:', error)
+      }
+    },
+  })
 }
 
 // *********** Lifecycle Hooks ***********
@@ -181,6 +267,7 @@ onMounted(loadFolders)
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  width: 100%;
 }
 
 .folder-option .pi {
@@ -197,5 +284,18 @@ onMounted(loadFolders)
 
 .sidebar :deep(.p-listbox-list) {
   padding: 0;
+}
+
+.folder-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sidebar :deep(.p-listbox-option:hover) .folder-actions,
+.folder-actions:focus-within {
+  opacity: 1;
 }
 </style>

@@ -1,6 +1,7 @@
 <template>
   <div>
     <Toast />
+    <ConfirmDialog />
     <div class="layout">
       <SideBar class="sidebar" />
       <main>
@@ -15,6 +16,7 @@
 import PageTabs from './components/PageTabs.vue'
 import SideBar from './components/SideBar.vue'
 import Toast from 'primevue/toast'
+import ConfirmDialog from 'primevue/confirmdialog'
 </script>
 
 <style scoped>

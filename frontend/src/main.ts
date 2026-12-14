@@ -5,6 +5,7 @@ import ToastService from 'primevue/toastservice'
 import Aura from '@primeuix/themes/aura'
 import { definePreset } from '@primeuix/themes'
 import 'primeicons/primeicons.css'
+import ConfirmationService from 'primevue/confirmationservice'
 
 import App from './App.vue'
 import router from './router'
@@ -53,4 +54,5 @@ app.use(PrimeVue, {
   license: import.meta.env.VITE_PRIMEVUE_LICENSE_KEY,
 })
 app.use(ToastService)
+app.use(ConfirmationService)
 app.mount('#app')
