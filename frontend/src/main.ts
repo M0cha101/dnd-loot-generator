@@ -28,7 +28,6 @@ const LootTheme = definePreset(Aura, {
       light: {
         primary: {
           color: '{blue.700}', // buttons: deeper blue
-          inverseColor: '#ffffff', // white text on buttons
           hoverColor: '{blue.800}', // a bit darker on hover
           activeColor: '{blue.900}', // darker still when clicked
         },

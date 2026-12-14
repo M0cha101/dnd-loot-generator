@@ -16,7 +16,14 @@
       />
     </div>
     <div v-if="isAdding" class="new-folder">
-      <InputText v-model="newFolderName" placeholder="Folder name" fluid autofocus />
+      <InputText
+        v-model="newFolderName"
+        placeholder="Folder name"
+        fluid
+        autofocus
+        @keyup.enter="addFolder"
+        @keyup.esc="cancelAdding"
+      />
       <div class="new-folder-actions">
         <Button
           @click="cancelAdding"
@@ -35,7 +42,7 @@
       </div>
     </div>
     <Listbox
-      v-model="selectedFolder"
+      :modelValue="selectedFolder"
       :options="folders"
       optionLabel="name"
       emptyMessage="No folders yet"
@@ -45,7 +52,7 @@
     >
       <template #option="{ option }">
         <div class="folder-option">
-          <i class="pi pi-folder" />
+          <i :class="option.id === selectedFolder?.id ? 'pi pi-folder-open' : 'pi pi-folder'" />
           <span>{{ option.name }}</span>
         </div>
       </template>
@@ -55,30 +62,33 @@
 
 <script setup lang="ts">
 // *********** Load Libraries ************
-import { ref, onMounted } from 'vue'
-import type { Folder } from '@/types/folder' // Import the Folder interface from the types folder
-import { createFolder, getFolders, deleteFolder, updateFolder } from '@/services/folderService' // Import the createFolder and getFolders functions from the folderService
-import { useRouter } from 'vue-router' // Import the useRouter function from vue-router
+import { ref, computed, onMounted } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import type { Folder } from '@/types/folder'
+
+// *********** Load Services *************
+import { createFolder, getFolders } from '@/services/folderService'
 
 // *********** Load Components ***********
 import Listbox from 'primevue/listbox'
 import Divider from 'primevue/divider'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
-import ChestIcon from '@/components/icons/ChestIcon.vue' // Import the ChestIcon component
-
-// *********** Initialize Stores *********
-
-// *********** Props *********************
+import ChestIcon from '@/components/icons/ChestIcon.vue'
 
 // *********** Variables *****************
-const folders = ref<Folder[]>([]) // Need to fetch folders from the backend and populate this list
-const isAdding = ref(false) // Track if a new folder is being added
-const newFolderName = ref('') // Store the name of the new folder being added
-const router = useRouter() // Initialize the router
-const selectedFolder = ref<Folder | null>(null) // Track the currently selected folder
+const route = useRoute()
+const router = useRouter()
+const folders = ref<Folder[]>([]) // Folders loaded from the backend
+const isAdding = ref(false) // Whether the "new folder" input is showing
+const newFolderName = ref('') // Text typed into the "new folder" input
 
 // *********** Computed Variables ********
+// The folder matching the current URL, or null when not on a folder page
+const selectedFolder = computed(() => {
+  if (!route.path.startsWith('/folders/')) return null
+  return folders.value.find((f) => f.id === Number(route.params.id)) ?? null
+})
 
 // *********** Methods *******************
 async function loadFolders() {
@@ -90,16 +100,12 @@ async function loadFolders() {
 }
 
 async function addFolder() {
-  if (newFolderName.value.trim() === '') {
-    return
-  }
+  const name = newFolderName.value.trim()
+  if (!name) return
   try {
-    const name = newFolderName.value.trim()
-    if (!name) return
-    const newFolder: Folder = await createFolder(name)
+    const newFolder = await createFolder(name)
     folders.value.push(newFolder)
-    newFolderName.value = ''
-    isAdding.value = false
+    cancelAdding()
   } catch (error) {
     console.error('Error adding folder:', error)
   }
