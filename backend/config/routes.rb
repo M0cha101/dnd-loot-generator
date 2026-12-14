@@ -9,6 +9,8 @@ Rails.application.routes.draw do
     resources :base_items, only: [] do
       get :random, on: :collection
     end
-    resources :folders
+    resources :folders, only: [:index, :create, :update, :destroy] do
+      resources :items, only: [:index, :create]
+    end
   end
 end
