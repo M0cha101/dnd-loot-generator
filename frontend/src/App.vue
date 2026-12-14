@@ -1,5 +1,6 @@
 <template>
   <div>
+    <Toast />
     <div class="layout">
       <SideBar class="sidebar" />
       <main>
@@ -13,6 +14,7 @@
 <script setup lang="ts">
 import PageTabs from './components/PageTabs.vue'
 import SideBar from './components/SideBar.vue'
+import Toast from 'primevue/toast'
 </script>
 
 <style scoped>

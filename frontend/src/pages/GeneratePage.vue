@@ -9,39 +9,110 @@
         <Button @click="generate" label="Generate loot" class="generate-button" />
       </div>
     </div>
+
     <div class="item-grid">
       <Card v-for="item in items" :key="item.id" class="item-card">
         <template #title>{{ item.name }}</template>
         <template #subtitle>{{ item.category }}</template>
+        <template #footer>
+          <Button
+            label="Save"
+            icon="pi pi-save"
+            size="small"
+            @click="openSavePopover($event, item)"
+          />
+        </template>
       </Card>
     </div>
+
+    <!-- one shared popover for every card -->
+    <Popover ref="savePopover">
+      <div class="save-panel">
+        <strong>Save "{{ selectedItem?.name }}" to…</strong>
+        <Listbox
+          v-model="selectedFolders"
+          :options="folders"
+          optionLabel="name"
+          multiple
+          checkmark
+          emptyMessage="No folders yet. Create one in the sidebar."
+          class="save-folder-list"
+        />
+        <Button
+          label="Save"
+          size="small"
+          :disabled="selectedFolders.length === 0"
+          @click="saveToSelectedFolders"
+        />
+      </div>
+    </Popover>
   </div>
 </template>
 
 <script setup lang="ts">
 // *********** Load Libraries ************
-import type { BaseItem } from '@/types/baseItem'
 import { ref } from 'vue'
+import { useToast } from 'primevue/usetoast'
+import type { BaseItem } from '@/types/baseItem'
+import type { Folder } from '@/types/folder'
+
+// *********** Load Services *************
+import { getRandomBaseItems } from '@/services/baseItemService'
+import { createItem } from '@/services/itemService'
+import { getFolders } from '@/services/folderService'
 
 // *********** Load Components ***********
 import Button from 'primevue/button'
 import Card from 'primevue/card'
-
-// *********** Initialize Stores *********
-import { getRandomBaseItems } from '@/services/baseItemService'
-
-// *********** Props *********************
+import Popover from 'primevue/popover'
+import Listbox from 'primevue/listbox'
 
 // *********** Variables *****************
+const toast = useToast()
 const items = ref<BaseItem[]>([])
-// *********** Computed Variables ********
+const savePopover = ref()
+const folders = ref<Folder[]>([])
+const selectedFolders = ref<Folder[]>([])
+const selectedItem = ref<BaseItem | null>(null)
 
 // *********** Methods *******************
 async function generate() {
   items.value = await getRandomBaseItems()
 }
 
-// *********** Lifecycle Hooks ***********
+async function openSavePopover(event: MouseEvent, item: BaseItem) {
+  selectedItem.value = item
+  selectedFolders.value = []
+  savePopover.value.toggle(event) // open first, while the click event is still valid
+  folders.value = await getFolders()
+}
+
+async function saveToSelectedFolders() {
+  const item = selectedItem.value
+  if (!item) return
+
+  try {
+    for (const folder of selectedFolders.value) {
+      await createItem(folder.id, item.name, null, item.category, 'official')
+    }
+    const names = selectedFolders.value.map((f) => f.name).join(', ')
+    toast.add({
+      severity: 'success',
+      summary: 'Saved',
+      detail: `${item.name} → ${names}`,
+      life: 2500,
+    })
+    savePopover.value.hide()
+  } catch (error) {
+    toast.add({
+      severity: 'error',
+      summary: 'Save failed',
+      detail: 'Could not save the item.',
+      life: 3000,
+    })
+    console.error(error)
+  }
+}
 </script>
 
 <style scoped>
@@ -57,5 +128,16 @@ async function generate() {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 1rem;
+}
+
+.save-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 220px;
+}
+
+.save-folder-list {
+  width: 100%;
 }
 </style>

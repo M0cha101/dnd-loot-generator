@@ -35,11 +35,13 @@
       </div>
     </div>
     <Listbox
+      v-model="selectedFolder"
       :options="folders"
       optionLabel="name"
       emptyMessage="No folders yet"
       class="folder-list"
       scrollHeight="100%"
+      @change="goToFolder"
     >
       <template #option="{ option }">
         <div class="folder-option">
@@ -56,6 +58,7 @@
 import { ref, onMounted } from 'vue'
 import type { Folder } from '@/types/folder' // Import the Folder interface from the types folder
 import { createFolder, getFolders, deleteFolder, updateFolder } from '@/services/folderService' // Import the createFolder and getFolders functions from the folderService
+import { useRouter } from 'vue-router' // Import the useRouter function from vue-router
 
 // *********** Load Components ***********
 import Listbox from 'primevue/listbox'
@@ -72,6 +75,8 @@ import ChestIcon from '@/components/icons/ChestIcon.vue' // Import the ChestIcon
 const folders = ref<Folder[]>([]) // Need to fetch folders from the backend and populate this list
 const isAdding = ref(false) // Track if a new folder is being added
 const newFolderName = ref('') // Store the name of the new folder being added
+const router = useRouter() // Initialize the router
+const selectedFolder = ref<Folder | null>(null) // Track the currently selected folder
 
 // *********** Computed Variables ********
 
@@ -103,6 +108,12 @@ async function addFolder() {
 function cancelAdding() {
   newFolderName.value = ''
   isAdding.value = false
+}
+
+function goToFolder(event: { value: Folder | null }) {
+  if (event.value) {
+    router.push(`/folders/${event.value.id}`)
+  }
 }
 
 // *********** Lifecycle Hooks ***********
