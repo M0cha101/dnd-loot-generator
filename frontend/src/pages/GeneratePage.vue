@@ -18,62 +18,33 @@
             icon="pi pi-save"
             size="small"
             variant="text"
-            @click="openSavePopover($event, item)"
+            @click="savePopover.open($event, toCardData(item))"
           />
         </template>
       </ItemCard>
     </div>
 
-    <!-- one shared popover for every card -->
-    <Popover ref="savePopover">
-      <div class="save-panel">
-        <strong>Save "{{ selectedItem?.name }}" to…</strong>
-        <Listbox
-          v-model="selectedFolders"
-          :options="folders"
-          optionLabel="name"
-          multiple
-          checkmark
-          emptyMessage="No folders yet. Create one in the sidebar."
-          class="save-folder-list"
-        />
-        <Button
-          label="Save"
-          size="small"
-          :disabled="selectedFolders.length === 0"
-          @click="saveToSelectedFolders"
-        />
-      </div>
-    </Popover>
+    <SaveToFoldersPopover ref="savePopover" />
   </div>
 </template>
 
 <script setup lang="ts">
 // *********** Load Libraries ************
 import { ref } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import type { BaseItem } from '@/types/baseItem'
-import type { Folder } from '@/types/folder'
 import type { ItemCardData } from '@/types/item'
 
 // *********** Load Services *************
 import { getRandomBaseItems } from '@/services/baseItemService'
-import { createItem } from '@/services/itemService'
-import { getFolders } from '@/services/folderService'
 
 // *********** Load Components ***********
 import Button from 'primevue/button'
-import Popover from 'primevue/popover'
-import Listbox from 'primevue/listbox'
 import ItemCard from '@/components/ItemCard.vue'
+import SaveToFoldersPopover from '@/components/SaveToFoldersPopover.vue'
 
 // *********** Variables *****************
-const toast = useToast()
 const items = ref<BaseItem[]>([])
-const savePopover = ref()
-const folders = ref<Folder[]>([])
-const selectedFolders = ref<Folder[]>([])
-const selectedItem = ref<BaseItem | null>(null)
+const savePopover = ref() // one shared "Save to…" popover for every card
 
 // *********** Methods *******************
 // Shape a generated base item like a saved one so ItemCard can show it
@@ -83,40 +54,6 @@ function toCardData(item: BaseItem): ItemCardData {
 
 async function generate() {
   items.value = await getRandomBaseItems()
-}
-
-async function openSavePopover(event: MouseEvent, item: BaseItem) {
-  selectedItem.value = item
-  selectedFolders.value = []
-  savePopover.value.toggle(event) // open first, while the click event is still valid
-  folders.value = await getFolders()
-}
-
-async function saveToSelectedFolders() {
-  const item = selectedItem.value
-  if (!item) return
-
-  try {
-    for (const folder of selectedFolders.value) {
-      await createItem(folder.id, item.name, null, item.category, 'official')
-    }
-    const names = selectedFolders.value.map((f) => f.name).join(', ')
-    toast.add({
-      severity: 'success',
-      summary: 'Saved',
-      detail: `${item.name} → ${names}`,
-      life: 2500,
-    })
-    savePopover.value.hide()
-  } catch (error) {
-    toast.add({
-      severity: 'error',
-      summary: 'Save failed',
-      detail: 'Could not save the item.',
-      life: 3000,
-    })
-    console.error(error)
-  }
 }
 </script>
 
@@ -128,21 +65,24 @@ async function saveToSelectedFolders() {
   margin-top: 1rem;
 }
 
+/* Same title styles as the Browse, Create and Saved pages */
 .header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1rem;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
 }
 
-.save-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 220px;
+.header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+  font-weight: 700;
 }
 
-.save-folder-list {
-  width: 100%;
+.header p {
+  margin: 0;
+  color: #475569;
 }
 </style>

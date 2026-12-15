@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <div class="create-page">
     <div class="header">
       <h1>Create Item</h1>
       <p>Write your own item and save it to one or more folders.</p>
@@ -14,7 +14,23 @@ import ItemForm from '@/components/ItemForm.vue'
 </script>
 
 <style scoped>
+/* One left-aligned column, the same width as the form */
+.create-page {
+  max-width: 600px;
+}
+
 .header {
-  margin-bottom: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.header h1 {
+  margin: 0 0 0.25rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.header p {
+  margin: 0;
+  color: #475569;
 }
 </style>

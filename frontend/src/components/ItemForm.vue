@@ -2,12 +2,12 @@
   <div class="item-form">
     <div class="field">
       <label for="item-name">Name</label>
-      <InputText id="item-name" v-model="form.name" placeholder="Flame Tongue, Cloak of Whispers, Ring of the Drowned King..." fluid />
+      <InputText id="item-name" v-model="form.name" placeholder="Cloak of Whispers..." fluid />
     </div>
 
     <div class="field">
       <label for="item-type">Type</label>
-      <InputText id="item-type" v-model="form.item_type" placeholder="Weapon, Armor, Wondrous Item, Potion, Scroll..." fluid />
+      <InputText id="item-type" v-model="form.item_type" placeholder="Weapon, Potion, Ring..." fluid />
     </div>
 
     <div class="field">
@@ -15,7 +15,7 @@
       <Textarea
         id="item-description"
         v-model="form.description"
-        placeholder="What does it do? How does it look, where did it come from, who made it, and what's the catch..."
+        placeholder="What does it do, and what's the catch..."
         rows="6"
         autoResize
         fluid
@@ -27,57 +27,28 @@
       <Button label="Save" icon="pi pi-save" :disabled="!canSave" @click="openSavePopover" />
     </div>
 
-    <Popover ref="savePopover">
-      <div class="save-panel">
-        <strong>Save "{{ form.name.trim() }}" to…</strong>
-        <Listbox
-          v-model="selectedFolders"
-          :options="folders"
-          optionLabel="name"
-          multiple
-          checkmark
-          emptyMessage="No folders yet. Create one in the sidebar."
-          class="save-folder-list"
-        />
-        <Button
-          label="Save"
-          size="small"
-          :disabled="selectedFolders.length === 0"
-          @click="saveToSelectedFolders"
-        />
-      </div>
-    </Popover>
+    <SaveToFoldersPopover ref="savePopover" @saved="resetForm" />
   </div>
 </template>
 
 <script setup lang="ts">
 // *********** Load Libraries ************
 import { ref, computed } from 'vue'
-import { useToast } from 'primevue/usetoast'
 import type { Item } from '@/types/item'
-import type { Folder } from '@/types/folder'
-
-// *********** Load Services *************
-import { createItem } from '@/services/itemService'
-import { getFolders } from '@/services/folderService'
 
 // *********** Load Components ***********
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
-import Popover from 'primevue/popover'
-import Listbox from 'primevue/listbox'
+import SaveToFoldersPopover from '@/components/SaveToFoldersPopover.vue'
 
 // *********** Types *********************
 // The fields of an Item the user fills in (id, folder_id and source are set when saving)
 type ItemFormFields = Pick<Item, 'name' | 'description' | 'item_type'>
 
 // *********** Variables *****************
-const toast = useToast()
 const form = ref<ItemFormFields>(emptyForm())
 const savePopover = ref()
-const folders = ref<Folder[]>([])
-const selectedFolders = ref<Folder[]>([])
 
 // *********** Computed Variables ********
 // Every field is required
@@ -96,44 +67,15 @@ function resetForm() {
   form.value = emptyForm()
 }
 
-async function openSavePopover(event: MouseEvent) {
-  selectedFolders.value = []
-  savePopover.value.toggle(event) // open first, while the click event is still valid
-  try {
-    folders.value = await getFolders()
-  } catch (error) {
-    console.error('Error loading folders:', error)
-  }
-}
-
-async function saveToSelectedFolders() {
+// Saves the trimmed form as a custom item, in whichever folders get picked
+function openSavePopover(event: MouseEvent) {
   if (!canSave.value) return
-  const name = form.value.name.trim()
-  const description = form.value.description?.trim() ?? ''
-  const itemType = form.value.item_type?.trim() ?? ''
-
-  try {
-    for (const folder of selectedFolders.value) {
-      await createItem(folder.id, name, description, itemType, 'custom')
-    }
-    const names = selectedFolders.value.map((f) => f.name).join(', ')
-    toast.add({
-      severity: 'success',
-      summary: 'Saved',
-      detail: `${name} → ${names}`,
-      life: 2500,
-    })
-    savePopover.value.hide()
-    resetForm()
-  } catch (error) {
-    toast.add({
-      severity: 'error',
-      summary: 'Save failed',
-      detail: 'Could not save the item.',
-      life: 3000,
-    })
-    console.error(error)
-  }
+  savePopover.value.open(event, {
+    name: form.value.name.trim(),
+    description: form.value.description?.trim() ?? '',
+    item_type: form.value.item_type?.trim() ?? '',
+    source: 'custom',
+  })
 }
 </script>
 
@@ -159,16 +101,5 @@ async function saveToSelectedFolders() {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
-}
-
-.save-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  min-width: 220px;
-}
-
-.save-folder-list {
-  width: 100%;
 }
 </style>
