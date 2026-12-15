@@ -75,6 +75,7 @@ import type { ItemCardData } from '@/types/item'
 
 // *********** Load Services *************
 import { getBaseItems } from '@/services/baseItemService'
+import { formatCategory } from '@/helpers/categoryHelpers'
 
 // *********** Load Components ***********
 import Button from 'primevue/button'
@@ -128,11 +129,6 @@ const summary = computed(() => {
 })
 
 // *********** Methods *******************
-// "adventuring-gear" → "Adventuring Gear"
-function formatCategory(slug: string) {
-  return slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
-}
-
 // Shape a base item like a saved one so ItemCard can show it
 function toCardData(item: BaseItem): ItemCardData {
   return { name: item.name, description: null, item_type: item.category, source: 'official' }

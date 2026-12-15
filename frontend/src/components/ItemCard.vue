@@ -1,7 +1,7 @@
 <template>
   <article class="item-card">
     <div class="item-card-body">
-      <span v-if="typeLabel" class="item-type">{{ typeLabel }}</span>
+      <span v-if="typeLabel" class="item-type" :style="typeColor">{{ typeLabel }}</span>
       <h3 class="item-name">{{ item.name }}</h3>
       <p v-if="item.description" class="item-description">{{ item.description }}</p>
     </div>
@@ -19,6 +19,7 @@
 // *********** Load Libraries ************
 import { computed } from 'vue'
 import type { ItemCardData, ItemSource } from '@/types/item'
+import { formatCategory, getCategoryColor } from '@/helpers/categoryHelpers'
 
 // *********** Props *********************
 const props = defineProps<{
@@ -35,7 +36,8 @@ const SOURCE_LABELS: Record<ItemSource, string> = {
 
 // *********** Computed Variables ********
 // Types from the SRD come in as slugs like "adventuring-gear"
-const typeLabel = computed(() => props.item.item_type?.replace(/-/g, ' ') ?? '')
+const typeLabel = computed(() => formatCategory(props.item.item_type ?? ''))
+const typeColor = computed(() => getCategoryColor(props.item.item_type, props.item.source))
 const sourceLabel = computed(() => SOURCE_LABELS[props.item.source] ?? props.item.source)
 </script>
 
@@ -64,9 +66,7 @@ const sourceLabel = computed(() => SOURCE_LABELS[props.item.source] ?? props.ite
   border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
-  text-transform: capitalize;
-  color: var(--p-primary-800);
-  background: var(--p-primary-50);
+  /* color and background come from getCategoryColor() */
 }
 
 .item-name {
