@@ -1,23 +1,20 @@
 <template>
-  <div></div>
+  <div>
+    <div class="header">
+      <h1>Create Item</h1>
+      <p>Write your own item and save it to one or more folders.</p>
+    </div>
+    <ItemForm />
+  </div>
 </template>
 
 <script setup lang="ts">
-// *********** Load Libraries ************
-
 // *********** Load Components ***********
-
-// *********** Initialize Stores *********
-
-// *********** Props *********************
-
-// *********** Variables *****************
-
-// *********** Computed Variables ********
-
-// *********** Methods *******************
-
-// *********** Lifecycle Hooks ***********
+import ItemForm from '@/components/ItemForm.vue'
 </script>
 
-<style scoped></style>
+<style scoped>
+.header {
+  margin-bottom: 1rem;
+}
+</style>
