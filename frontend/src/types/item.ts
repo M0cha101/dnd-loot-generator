@@ -8,3 +8,6 @@ export interface Item {
   item_type: string | null
   source: ItemSource
 }
+
+// The fields ItemCard displays, so unsaved items (like generated loot) can use it too
+export type ItemCardData = Pick<Item, 'name' | 'description' | 'item_type' | 'source'>

@@ -11,18 +11,17 @@
     </div>
 
     <div class="item-grid">
-      <Card v-for="item in items" :key="item.id" class="item-card">
-        <template #title>{{ item.name }}</template>
-        <template #subtitle>{{ item.category }}</template>
-        <template #footer>
+      <ItemCard v-for="item in items" :key="item.id" :item="toCardData(item)">
+        <template #actions>
           <Button
             label="Save"
             icon="pi pi-save"
             size="small"
+            variant="text"
             @click="openSavePopover($event, item)"
           />
         </template>
-      </Card>
+      </ItemCard>
     </div>
 
     <!-- one shared popover for every card -->
@@ -55,6 +54,7 @@ import { ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import type { BaseItem } from '@/types/baseItem'
 import type { Folder } from '@/types/folder'
+import type { ItemCardData } from '@/types/item'
 
 // *********** Load Services *************
 import { getRandomBaseItems } from '@/services/baseItemService'
@@ -63,9 +63,9 @@ import { getFolders } from '@/services/folderService'
 
 // *********** Load Components ***********
 import Button from 'primevue/button'
-import Card from 'primevue/card'
 import Popover from 'primevue/popover'
 import Listbox from 'primevue/listbox'
+import ItemCard from '@/components/ItemCard.vue'
 
 // *********** Variables *****************
 const toast = useToast()
@@ -76,6 +76,11 @@ const selectedFolders = ref<Folder[]>([])
 const selectedItem = ref<BaseItem | null>(null)
 
 // *********** Methods *******************
+// Shape a generated base item like a saved one so ItemCard can show it
+function toCardData(item: BaseItem): ItemCardData {
+  return { name: item.name, description: null, item_type: item.category, source: 'official' }
+}
+
 async function generate() {
   items.value = await getRandomBaseItems()
 }
@@ -118,7 +123,7 @@ async function saveToSelectedFolders() {
 <style scoped>
 .item-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1rem;
   margin-top: 1rem;
 }

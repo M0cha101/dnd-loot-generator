@@ -18,11 +18,11 @@
 <script setup lang="ts">
 // *********** Load Libraries ************
 import { computed } from 'vue'
-import type { Item, ItemSource } from '@/types/item'
+import type { ItemCardData, ItemSource } from '@/types/item'
 
 // *********** Props *********************
 const props = defineProps<{
-  item: Item
+  item: ItemCardData
 }>()
 
 // *********** Variables *****************
