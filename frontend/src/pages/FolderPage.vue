@@ -5,13 +5,7 @@
     <p v-if="items.length === 0">No items in this folder.</p>
 
     <div v-else class="item-grid">
-      <Card v-for="item in items" :key="item.id" class="item-card">
-        <template #title>{{ item.name }}</template>
-        <template #subtitle>{{ item.item_type }}</template>
-        <template #content>
-          {{ item.description }}
-        </template>
-      </Card>
+      <ItemCard v-for="item in items" :key="item.id" :item="item" />
     </div>
   </div>
 </template>
@@ -26,7 +20,7 @@ import type { Item } from '@/types/item'
 import { getItems } from '@/services/itemService'
 
 // *********** Load Components ***********
-import Card from 'primevue/card'
+import ItemCard from '@/components/ItemCard.vue'
 import Skeleton from 'primevue/skeleton'
 
 // *********** Variables *****************
@@ -58,7 +52,7 @@ onBeforeRouteUpdate((to) => loadItems(Number(to.params.id)))
 <style scoped>
 .item-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1rem;
   margin-top: 1rem;
 }

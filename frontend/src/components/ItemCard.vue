@@ -1,0 +1,107 @@
+<template>
+  <article class="item-card">
+    <div class="item-card-body">
+      <span v-if="typeLabel" class="item-type">{{ typeLabel }}</span>
+      <h3 class="item-name">{{ item.name }}</h3>
+      <p v-if="item.description" class="item-description">{{ item.description }}</p>
+    </div>
+    <footer class="item-card-footer">
+      <span class="item-source">{{ sourceLabel }}</span>
+      <!-- Buttons for this item (edit, delete, save...) go here -->
+      <div class="item-actions">
+        <slot name="actions" />
+      </div>
+    </footer>
+  </article>
+</template>
+
+<script setup lang="ts">
+// *********** Load Libraries ************
+import { computed } from 'vue'
+import type { Item, ItemSource } from '@/types/item'
+
+// *********** Props *********************
+const props = defineProps<{
+  item: Item
+}>()
+
+// *********** Variables *****************
+const SOURCE_LABELS: Record<ItemSource, string> = {
+  official: 'Official',
+  classic: 'Classic',
+  ai: 'AI generated',
+  custom: 'Custom',
+}
+
+// *********** Computed Variables ********
+// Types from the SRD come in as slugs like "adventuring-gear"
+const typeLabel = computed(() => props.item.item_type?.replace(/-/g, ' ') ?? '')
+const sourceLabel = computed(() => SOURCE_LABELS[props.item.source] ?? props.item.source)
+</script>
+
+<style scoped>
+.item-card {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.item-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  flex-grow: 1;
+  padding: 1.25rem 1.25rem 1rem;
+}
+
+.item-type {
+  align-self: flex-start; /* shrink the pill to fit its text */
+  margin-bottom: 0.25rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: var(--p-primary-800);
+  background: var(--p-primary-50);
+}
+
+.item-name {
+  margin: 0 0 0.375rem;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #0f172a;
+}
+
+.item-description {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: #334155;
+  white-space: pre-line; /* keep line breaks typed into the description */
+}
+
+.item-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.75rem 0.375rem 1.25rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.item-source {
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+</style>
