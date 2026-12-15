@@ -8,38 +8,12 @@
     <div class="folder-div">
       <h3>Folders</h3>
       <Button
-        @click="isAdding = true"
+        @click="addFolder"
         class="button"
         size="small"
         icon="pi pi-plus"
         aria-label="New folder"
       />
-    </div>
-    <div v-if="isAdding" class="new-folder">
-      <InputText
-        v-model="newFolderName"
-        placeholder="Folder name"
-        fluid
-        autofocus
-        @keyup.enter="addFolder"
-        @keyup.esc="cancelAdding"
-      />
-      <div class="new-folder-actions">
-        <Button
-          @click="cancelAdding"
-          class="button"
-          size="small"
-          icon="pi pi-times"
-          aria-label="Cancel"
-        />
-        <Button
-          @click="addFolder"
-          class="button"
-          size="small"
-          icon="pi pi-check"
-          aria-label="Add folder"
-        />
-      </div>
     </div>
     <Listbox
       :modelValue="selectedFolder"
@@ -108,8 +82,6 @@ import ChestIcon from '@/components/icons/ChestIcon.vue'
 const route = useRoute()
 const router = useRouter()
 const folders = ref<Folder[]>([]) // Folders loaded from the backend
-const isAdding = ref(false) // Whether the "new folder" input is showing
-const newFolderName = ref('') // Text typed into the "new folder" input
 const editingFolderId = ref<number | null>(null) // The ID of the folder currently being renamed, or null if none
 const editName = ref('') // The new name being typed for the folder being renamed
 const confirm = useConfirm()
@@ -137,21 +109,24 @@ async function loadFolders() {
   }
 }
 
+// Folder names must be unique, so pick "Untitled", "Untitled 2", "Untitled 3", ...
+function nextUntitledName() {
+  const names = new Set(folders.value.map((f) => f.name))
+  if (!names.has('Untitled')) return 'Untitled'
+  let n = 2
+  while (names.has(`Untitled ${n}`)) n++
+  return `Untitled ${n}`
+}
+
+// Creates an "Untitled" folder and immediately opens it for renaming
 async function addFolder() {
-  const name = newFolderName.value.trim()
-  if (!name) return
   try {
-    const newFolder = await createFolder(name)
+    const newFolder = await createFolder(nextUntitledName())
     folders.value.push(newFolder)
-    cancelAdding()
+    startRenaming(newFolder)
   } catch (error) {
     console.error('Error adding folder:', error)
   }
-}
-
-function cancelAdding() {
-  newFolderName.value = ''
-  isAdding.value = false
 }
 
 function goToFolder(event: { value: Folder | null }) {
@@ -250,17 +225,6 @@ onMounted(loadFolders)
   box-sizing: border-box;
   background-color: #f5f5f5;
   border-radius: 8px;
-}
-
-.new-folder-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  margin-bottom: 1rem;
-}
-
-.new-folder-actions :deep(.p-button) {
-  flex: 1;
 }
 
 .folder-option {
