@@ -1,12 +1,15 @@
-import type { ItemCardData } from '@/types/item'
+import type { GenerateMode, GenerateResponse } from '@/types/generate'
 import { API_URL } from '@/services/api'
 
 // Asks the backend to generate a batch of new (unsaved) items
-export async function generateLoot(): Promise<ItemCardData[]> {
-  const response = await fetch(`${API_URL}/generate`, { method: 'POST' })
+export async function generateLoot(mode: GenerateMode): Promise<GenerateResponse> {
+  const response = await fetch(`${API_URL}/generate`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode }),
+  })
   if (!response.ok) {
     throw new Error(`Request failed: ${response.status}`)
   }
-  const data: { items: ItemCardData[] } = await response.json()
-  return data.items
+  return response.json()
 }
