@@ -8,10 +8,10 @@ require "net/http"
 # The API key comes from Rails credentials (bin/rails credentials:edit):
 #   gemini:
 #     api_key: ...
-#     model: gemini-3.5-flash-lite   # optional
+#     model: gemini-3.1-flash-lite   # optional
 class GeminiClient
   URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
-  DEFAULT_MODEL = "gemini-3.5-flash-lite"
+  DEFAULT_MODEL = "gemini-3.1-flash-lite"
 
   def initialize(api_key: Rails.application.credentials.dig(:gemini, :api_key),
                  model: Rails.application.credentials.dig(:gemini, :model) || DEFAULT_MODEL)
@@ -21,11 +21,39 @@ class GeminiClient
     @model = model
   end
 
+  # Plain text reply
   def generate(prompt)
-    uri = URI(format(URL, @model))
-    # One message ("contents") with one text part: the prompt
-    body = { contents: [{ parts: [{ text: prompt }] }] }
+    request(contents: contents_for(prompt))
+  end
 
+  # JSON reply that always matches `schema`, parsed into a Hash.
+  # Gemini's structured output guarantees the shape: every required field is present.
+  #
+  #   GeminiClient.new.generate_json("Invent an item", schema: { type: "OBJECT", properties: {...} })
+  #   # => { "name" => "...", ... }
+  def generate_json(prompt, schema:)
+    text = request(
+      contents: contents_for(prompt),
+      generationConfig: {
+        responseMimeType: "application/json", # reply with JSON instead of prose
+        responseSchema: schema                # ...in exactly this shape
+      }
+    )
+    JSON.parse(text)
+  rescue JSON::ParserError => e
+    raise "Gemini returned invalid JSON: #{e.message}"
+  end
+
+  private
+
+  # One message ("contents") with one text part: the prompt
+  def contents_for(prompt)
+    [{ parts: [{ text: prompt }] }]
+  end
+
+  # Sends the request body and returns the reply text
+  def request(body)
+    uri = URI(format(URL, @model))
     response = Net::HTTP.post(uri, body.to_json,
       "Content-Type" => "application/json",
       "x-goog-api-key" => @api_key) # the key goes in a header, never in the URL

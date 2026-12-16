@@ -48,4 +48,29 @@ class GeminiClientTest < ActiveSupport::TestCase
     error = assert_raises(RuntimeError) { GeminiClient.new(api_key: nil) }
     assert_match "Missing Gemini API key", error.message
   end
+
+  test "generate_json sends the schema and parses the JSON reply" do
+    schema = { type: "OBJECT", properties: { name: { type: "STRING" } }, required: ["name"] }
+    reply = { candidates: [{ content: { parts: [{ text: '{"name":"Humming Lantern"}' }] } }] }.to_json
+    sent = nil
+    fake_post = ->(_uri, json, _headers) do
+      sent = JSON.parse(json)
+      FakeResponse.new("200", reply, true)
+    end
+
+    result = Net::HTTP.stub(:post, fake_post) { @client.generate_json("Invent an item", schema: schema) }
+
+    assert_equal({ "name" => "Humming Lantern" }, result)
+    assert_equal "application/json", sent.dig("generationConfig", "responseMimeType")
+    assert_equal ["name"], sent.dig("generationConfig", "responseSchema", "required")
+  end
+
+  test "generate_json raises when the reply isn't JSON" do
+    reply = { candidates: [{ content: { parts: [{ text: "not json" }] } }] }.to_json
+
+    Net::HTTP.stub(:post, FakeResponse.new("200", reply, true)) do
+      error = assert_raises(RuntimeError) { @client.generate_json("Invent an item", schema: {}) }
+      assert_match "invalid JSON", error.message
+    end
+  end
 end
