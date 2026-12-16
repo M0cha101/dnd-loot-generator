@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_14_142520) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_16_151911) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -30,6 +30,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_142520) do
     t.index ["name"], name: "index_folders_on_name", unique: true
   end
 
+  create_table "histories", force: :cascade do |t|
+    t.string "text", null: false
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "items", force: :cascade do |t|
     t.bigint "folder_id", null: false
     t.string "name"
@@ -39,6 +46,13 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_14_142520) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["folder_id"], name: "index_items_on_folder_id"
+  end
+
+  create_table "quirks", force: :cascade do |t|
+    t.string "text", null: false
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   add_foreign_key "items", "folders"

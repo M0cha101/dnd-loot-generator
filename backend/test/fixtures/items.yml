@@ -2,14 +2,14 @@
 
 one:
   folder: one
-  name: MyString
-  description: MyText
-  item_type: MyString
-  source: MyString
+  name: Longsword
+  description: A versatile blade.
+  item_type: weapons
+  source: official
 
 two:
   folder: two
-  name: MyString
-  description: MyText
-  item_type: MyString
-  source: MyString
+  name: Emberbrand Shortsword
+  description: The blade glows like a coal when drawn.
+  item_type: Weapon
+  source: custom

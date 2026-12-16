@@ -1,11 +1,11 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
-  name: MyString
-  category: MyString
-  srd_index: MyString
+  name: Longsword
+  category: weapons
+  srd_index: longsword
 
 two:
-  name: MyString
-  category: MyString
-  srd_index: MyString
+  name: Chain Mail
+  category: armor
+  srd_index: chain-mail
