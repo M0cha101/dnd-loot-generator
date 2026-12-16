@@ -39,13 +39,14 @@ class GeminiClientTest < ActiveSupport::TestCase
     body = { error: { code: 429, message: "Quota exceeded" } }.to_json
 
     Net::HTTP.stub(:post, FakeResponse.new("429", body, false)) do
-      error = assert_raises(RuntimeError) { @client.generate("Invent an item") }
+      error = assert_raises(GeminiClient::Error) { @client.generate("Invent an item") }
       assert_equal "Gemini error 429: Quota exceeded", error.message
+      assert_equal 429, error.status
     end
   end
 
   test "raises a clear error when there is no API key" do
-    error = assert_raises(RuntimeError) { GeminiClient.new(api_key: nil) }
+    error = assert_raises(GeminiClient::NotConfigured) { GeminiClient.new(api_key: nil) }
     assert_match "Missing Gemini API key", error.message
   end
 
@@ -69,7 +70,7 @@ class GeminiClientTest < ActiveSupport::TestCase
     reply = { candidates: [{ content: { parts: [{ text: "not json" }] } }] }.to_json
 
     Net::HTTP.stub(:post, FakeResponse.new("200", reply, true)) do
-      error = assert_raises(RuntimeError) { @client.generate_json("Invent an item", schema: {}) }
+      error = assert_raises(GeminiClient::Error) { @client.generate_json("Invent an item", schema: {}) }
       assert_match "invalid JSON", error.message
     end
   end

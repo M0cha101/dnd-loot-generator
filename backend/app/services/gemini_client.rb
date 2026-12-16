@@ -13,9 +13,22 @@ class GeminiClient
   URL = "https://generativelanguage.googleapis.com/v1beta/models/%s:generateContent"
   DEFAULT_MODEL = "gemini-3.1-flash-lite"
 
+  # Every failure raises one of these, so callers can rescue GeminiClient::Error.
+  # `status` is the HTTP status when Gemini answered with an error (429 = rate/quota limit, 503 = overloaded).
+  class Error < StandardError
+    attr_reader :status
+
+    def initialize(message, status: nil)
+      super(message)
+      @status = status
+    end
+  end
+
+  class NotConfigured < Error; end
+
   def initialize(api_key: Rails.application.credentials.dig(:gemini, :api_key),
                  model: Rails.application.credentials.dig(:gemini, :model) || DEFAULT_MODEL)
-    raise "Missing Gemini API key: add gemini.api_key with bin/rails credentials:edit" if api_key.blank?
+    raise NotConfigured, "Missing Gemini API key: add gemini.api_key with bin/rails credentials:edit" if api_key.blank?
 
     @api_key = api_key
     @model = model
@@ -41,7 +54,7 @@ class GeminiClient
     )
     JSON.parse(text)
   rescue JSON::ParserError => e
-    raise "Gemini returned invalid JSON: #{e.message}"
+    raise Error, "Gemini returned invalid JSON: #{e.message}"
   end
 
   private
@@ -59,7 +72,9 @@ class GeminiClient
       "x-goog-api-key" => @api_key) # the key goes in a header, never in the URL
 
     data = JSON.parse(response.body)
-    raise "Gemini error #{response.code}: #{data.dig('error', 'message')}" unless response.is_a?(Net::HTTPSuccess)
+    unless response.is_a?(Net::HTTPSuccess)
+      raise Error.new("Gemini error #{response.code}: #{data.dig('error', 'message')}", status: response.code.to_i)
+    end
 
     # The reply text is nested inside the first candidate answer
     data.dig("candidates", 0, "content", "parts", 0, "text")

@@ -1,7 +1,9 @@
 class GenerateController < ApplicationController
-  # POST /generate
-  # Returns freshly generated (unsaved) items, in the same shape the frontend's item cards use.
+  # POST /generate  { mode: "classic" | "ai" }
+  # Returns freshly generated (unsaved) items, in the same shape the frontend's item cards use:
+  #   { mode: "classic" | "ai", items: [...], notice: "..." or null }
+  # `mode` is the mode that actually made the items: AI falls back to Classic if it fails.
   def create
-    render json: { items: ClassicItemGenerator.new.call }
+    render json: LootGenerator.new.call(mode: params[:mode])
   end
 end

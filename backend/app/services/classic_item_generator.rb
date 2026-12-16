@@ -23,24 +23,9 @@ class ClassicItemGenerator
       {
         name: base_item.name,
         item_type: base_item.category,
-        description: describe(quirk&.text, history&.text),
+        description: ItemDescription.build(quirk&.text, history&.text),
         source: "classic"
       }
     end
-  end
-
-  private
-
-  # "smells like dirt" + "Spent a century at the bottom of a lake"
-  # => "Smells like dirt. Spent a century at the bottom of a lake."
-  def describe(*parts)
-    parts.compact.map { |text| sentence(text) }.join(" ").presence
-  end
-
-  # Capitalize the first letter and make sure it ends with punctuation
-  def sentence(text)
-    text = text.strip
-    text = text[0].upcase + text[1..]
-    text.match?(/[.!?]\z/) ? text : "#{text}."
   end
 end
