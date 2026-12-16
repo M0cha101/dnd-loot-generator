@@ -6,9 +6,8 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   scope "/api" do
-    resources :base_items, only: [:index] do
-      get :random, on: :collection
-    end
+    resources :base_items, only: [:index]
+    post "generate", to: "generate#create"
     resources :folders, only: [:index, :create, :update, :destroy] do
       resources :items, only: [:index, :create]
     end

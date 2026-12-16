@@ -3,22 +3,22 @@
     <div class="header">
       <div class="header-text">
         <h1>Generate Loot</h1>
-        <p>Click the button below to generate random loot items.</p>
+        <p>Each item is a piece of gear with its own quirk and history.</p>
       </div>
       <div class="header-actions">
-        <Button @click="generate" label="Generate loot" class="generate-button" />
+        <Button @click="generate" label="Generate loot" :loading="loading" class="generate-button" />
       </div>
     </div>
 
     <div class="item-grid">
-      <ItemCard v-for="item in items" :key="item.id" :item="toCardData(item)">
+      <ItemCard v-for="(item, index) in items" :key="index" :item="item">
         <template #actions>
           <Button
             label="Save"
             icon="pi pi-save"
             size="small"
             variant="text"
-            @click="savePopover.open($event, toCardData(item))"
+            @click="savePopover.open($event, item)"
           />
         </template>
       </ItemCard>
@@ -31,11 +31,11 @@
 <script setup lang="ts">
 // *********** Load Libraries ************
 import { ref } from 'vue'
-import type { BaseItem } from '@/types/baseItem'
+import { useToast } from 'primevue/usetoast'
 import type { ItemCardData } from '@/types/item'
 
 // *********** Load Services *************
-import { getRandomBaseItems } from '@/services/baseItemService'
+import { generateLoot } from '@/services/generateService'
 
 // *********** Load Components ***********
 import Button from 'primevue/button'
@@ -43,17 +43,22 @@ import ItemCard from '@/components/ItemCard.vue'
 import SaveToFoldersPopover from '@/components/SaveToFoldersPopover.vue'
 
 // *********** Variables *****************
-const items = ref<BaseItem[]>([])
+const toast = useToast()
+const items = ref<ItemCardData[]>([]) // Generated items (not saved until you pick a folder)
+const loading = ref(false)
 const savePopover = ref() // one shared "Save to…" popover for every card
 
 // *********** Methods *******************
-// Shape a generated base item like a saved one so ItemCard can show it
-function toCardData(item: BaseItem): ItemCardData {
-  return { name: item.name, description: null, item_type: item.category, source: 'official' }
-}
-
 async function generate() {
-  items.value = await getRandomBaseItems()
+  loading.value = true
+  try {
+    items.value = await generateLoot()
+  } catch (error) {
+    toast.add({ severity: 'error', summary: 'Generate failed', detail: 'Could not generate loot.', life: 3000 })
+    console.error(error)
+  } finally {
+    loading.value = false
+  }
 }
 </script>
 
