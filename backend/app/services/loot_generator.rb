@@ -1,13 +1,15 @@
 # Picks which generator to use for POST /api/generate.
-# AI mode tries Gemini, and on any failure falls back to Classic with a notice saying why,
-# so the user always gets items.
+# AI mode tries Gemini, and on any failure falls back to Classic with a short notice,
+# so the user always gets items. The notice is the same whatever went wrong: the real
+# reason (no key, quota, Gemini overloaded, timeout...) only goes to the server log.
 #
 #   LootGenerator.new.call(mode: "ai")
 #   # => { mode: "ai", items: [...], notice: nil }
 #   # or, if Gemini failed:
-#   # => { mode: "classic", items: [...], notice: "Gemini is busy right now, ..." }
+#   # => { mode: "classic", items: [...], notice: FALLBACK_NOTICE }
 class LootGenerator
   MODES = %w[classic ai].freeze
+  FALLBACK_NOTICE = "Live AI isn't available right now, so here's some Classic loot instead.".freeze
 
   def initialize(classic: ClassicItemGenerator.new, ai: nil)
     @classic = classic
@@ -20,8 +22,9 @@ class LootGenerator
 
     { mode: "ai", items: ai.call, notice: nil }
   rescue StandardError => e # GeminiClient errors, plus network errors like timeouts
-    Rails.logger.warn("[LootGenerator] AI failed, falling back to Classic: #{e.class}: #{e.message}")
-    classic(notice: fallback_notice(e))
+    status = " (HTTP #{e.status})" if e.respond_to?(:status) && e.status
+    Rails.logger.warn("[LootGenerator] AI failed, falling back to Classic: #{e.class}#{status}: #{e.message}")
+    classic(notice: FALLBACK_NOTICE)
   end
 
   private
@@ -32,19 +35,5 @@ class LootGenerator
 
   def ai
     @ai ||= AiItemGenerator.new
-  end
-
-  def fallback_notice(error)
-    reason =
-      if error.is_a?(GeminiClient::NotConfigured)
-        "Live AI isn't set up yet"
-      elsif error.respond_to?(:status) && error.status == 429
-        "The free AI limit has been reached for now"
-      elsif error.respond_to?(:status) && error.status == 503
-        "Gemini is busy right now"
-      else
-        "Live AI didn't work this time"
-      end
-    "#{reason}, so these are Classic items."
   end
 end

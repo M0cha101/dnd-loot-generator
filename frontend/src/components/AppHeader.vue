@@ -2,7 +2,8 @@
   <header class="app-header">
     <div class="app-header-inner">
       <div class="brand">
-        <ChestIcon :size="26" />
+        <!-- 38×38 pixel art, drawn at native size with crisp pixels (see .brand-logo) -->
+        <img :src="logoUrl" alt="" class="brand-logo" width="38" height="38" />
         <span>Loot Generator</span>
       </div>
       <nav aria-label="Main" class="tabs">
@@ -45,9 +46,7 @@
 // *********** Load Libraries ************
 import { useRoute } from 'vue-router'
 import { useTheme } from '@/composables/useTheme'
-
-// *********** Load Components ***********
-import ChestIcon from '@/components/icons/ChestIcon.vue'
+import logoUrl from '@/assets/logo-chest.png' // the treasure chest logo
 
 // *********** Variables *****************
 const route = useRoute()
@@ -79,11 +78,16 @@ const tabs = [
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.25rem;
   padding: 0.875rem 0;
   font-size: 1.125rem;
   font-weight: 700;
   color: var(--app-text);
+}
+
+.brand-logo {
+  display: block;
+  image-rendering: pixelated; /* keep the pixel art sharp instead of blurring it */
 }
 
 .tabs {

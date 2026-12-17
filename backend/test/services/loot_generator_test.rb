@@ -35,21 +35,22 @@ class LootGeneratorTest < ActiveSupport::TestCase
     assert_equal({ mode: "ai", items: AI_ITEMS, notice: nil }, generate("ai"))
   end
 
-  test "falls back to classic with a reason when AI fails" do
-    cases = {
-      GeminiClient::NotConfigured.new("no key") => "Live AI isn't set up yet",
-      GeminiClient::Error.new("quota", status: 429) => "The free AI limit has been reached for now",
-      GeminiClient::Error.new("busy", status: 503) => "Gemini is busy right now",
-      GeminiClient::Error.new("bad json") => "Live AI didn't work this time",
-      Net::ReadTimeout.new => "Live AI didn't work this time"
-    }
+  test "falls back to classic with the same plain notice whatever went wrong" do
+    errors = [
+      GeminiClient::NotConfigured.new("no key"),
+      GeminiClient::Error.new("quota", status: 429),
+      GeminiClient::Error.new("busy", status: 503),
+      GeminiClient::Error.new("bad json"),
+      Net::ReadTimeout.new
+    ]
 
-    cases.each do |error, reason|
+    errors.each do |error|
       result = generate("ai", ai: FakeGenerator.new(raises: error))
 
       assert_equal "classic", result[:mode], error.class.name
       assert_equal CLASSIC_ITEMS, result[:items]
-      assert_equal "#{reason}, so these are Classic items.", result[:notice]
+      assert_equal LootGenerator::FALLBACK_NOTICE, result[:notice]
+      assert_no_match(/gemini|quota|key|limit/i, result[:notice])
     end
   end
 end

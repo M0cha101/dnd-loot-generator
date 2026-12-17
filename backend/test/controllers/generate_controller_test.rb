@@ -25,7 +25,7 @@ class GenerateControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     body = response.parsed_body
     assert_equal "classic", body["mode"]
-    assert_equal "Gemini is busy right now, so these are Classic items.", body["notice"]
+    assert_equal LootGenerator::FALLBACK_NOTICE, body["notice"]
     assert_equal "classic", body["items"].first["source"]
   end
 end
