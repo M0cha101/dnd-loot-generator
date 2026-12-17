@@ -19,7 +19,7 @@
     </div>
 
     <!-- Shown when Live AI failed and Classic items were made instead -->
-    <Message v-if="notice" severity="warn" closable @close="notice = null">{{ notice }}</Message>
+    <Message v-if="notice" severity="warn" closable @close="generateStore.dismissNotice()">{{ notice }}</Message>
 
     <!-- Before the first roll -->
     <EmptyState v-if="items.length === 0" title="The chest is empty" class="generate-empty">
@@ -78,13 +78,13 @@
 
 <script setup lang="ts">
 // *********** Load Libraries ************
-import { ref, computed, watch } from 'vue'
+import { ref, computed } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useToast } from 'primevue/usetoast'
-import type { ItemCardData } from '@/types/item'
 import type { GenerateMode } from '@/types/generate'
 
-// *********** Load Services *************
-import { generateLoot } from '@/services/generateService'
+// *********** Load Stores ***************
+import { useGenerateStore } from '@/stores/generateStore'
 
 // *********** Load Components ***********
 import Button from 'primevue/button'
@@ -97,12 +97,11 @@ import SaveToFoldersPopover from '@/components/SaveToFoldersPopover.vue'
 
 // *********** Variables *****************
 const toast = useToast()
-const items = ref<ItemCardData[]>([]) // Generated items (not saved until you pick a folder)
-const loading = ref(false)
+const generateStore = useGenerateStore()
+// The last roll lives in the store, so it's still here after visiting another page
+const { items, loading, notice, mode } = storeToRefs(generateStore)
 const savePopover = ref() // one shared "Save to…" popover for every card
-const notice = ref<string | null>(null) // Why the last AI request fell back to Classic
 
-const MODE_STORAGE_KEY = 'generateMode'
 const modeOptions: { label: string; value: GenerateMode; hint: string }[] = [
   { label: 'Classic', value: 'classic', hint: 'instant, built from the item tables' },
   { label: 'Live AI', value: 'ai', hint: 'brand-new items, takes a few seconds' },
@@ -113,9 +112,6 @@ const ghostCards = [
   { tilt: '0deg', pill: '6rem', tint: 'var(--cat-blue-bg)' },
   { tilt: '1.5deg', pill: '4rem', tint: 'var(--cat-green-bg)' },
 ]
-// Remember the last mode picked; Classic by default
-const mode = ref<GenerateMode>(localStorage.getItem(MODE_STORAGE_KEY) === 'ai' ? 'ai' : 'classic')
-watch(mode, (value) => localStorage.setItem(MODE_STORAGE_KEY, value))
 
 // *********** Computed Variables ********
 const modeDescription = computed(() =>
@@ -126,16 +122,11 @@ const modeDescription = computed(() =>
 
 // *********** Methods *******************
 async function generate() {
-  loading.value = true
   try {
-    const result = await generateLoot(mode.value)
-    items.value = result.items
-    notice.value = result.notice
+    await generateStore.generate()
   } catch (error) {
     toast.add({ severity: 'error', summary: 'Generate failed', detail: 'Could not generate loot.', life: 3000 })
     console.error(error)
-  } finally {
-    loading.value = false
   }
 }
 </script>

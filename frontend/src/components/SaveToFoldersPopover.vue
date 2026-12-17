@@ -71,7 +71,8 @@ async function saveToSelectedFolders() {
 
   try {
     for (const folder of selectedFolders.value) {
-      await createItem(folder.id, toSave.name, toSave.description, toSave.item_type, toSave.source)
+      const saved = await createItem(folder.id, toSave.name, toSave.description, toSave.item_type, toSave.source)
+      folderStore.addItem(saved) // show it in that folder without fetching again
     }
     const names = selectedFolders.value.map((f) => f.name).join(', ')
     toast.add({ severity: 'success', summary: 'Saved', detail: `${toSave.name} → ${names}`, life: 2500 })

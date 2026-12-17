@@ -49,6 +49,13 @@
         </div>
 
         <Skeleton v-if="loading" width="100%" height="12rem" borderRadius="12px" />
+        <EmptyState v-else-if="loadFailed" title="Couldn't load this folder">
+          <template #icon><FolderArt /></template>
+          Check that the server is running, then try again.
+          <template #actions>
+            <Button label="Try again" icon="pi pi-refresh" @click="loadItems(folder.id)" />
+          </template>
+        </EmptyState>
         <EmptyState v-else-if="items.length === 0" :title="`Nothing in ${folder.name} yet`">
           <template #icon><FolderArt /></template>
           Find an item you like, press <strong>Save</strong> on its card and tick this folder. It will show up here.
@@ -77,10 +84,6 @@
 // *********** Load Libraries ************
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import type { Item } from '@/types/item'
-
-// *********** Load Services *************
-import { getItems } from '@/services/itemService'
 
 // *********** Load Stores ***************
 import { useFolderStore } from '@/stores/foldersStore'
@@ -100,8 +103,7 @@ const route = useRoute()
 const router = useRouter()
 const folderStore = useFolderStore()
 const confirmDeleteFolder = useDeleteFolder()
-const items = ref<Item[]>([]) // Items in the open folder
-const loading = ref(false) // True while items are being fetched
+const loadFailed = ref(false) // True when the open folder's items couldn't be fetched
 const isRenaming = ref(false) // Whether the folder title is being edited
 const editName = ref('') // The new name being typed
 
@@ -115,22 +117,26 @@ const vFocusSelect = {
 // *********** Computed Variables ********
 const folderId = computed(() => (route.params.id ? Number(route.params.id) : null))
 const folder = computed(() => folderStore.folders.find((f) => f.id === folderId.value) ?? null)
+// The open folder's items, from the store's cache (fetched the first time the folder is opened)
+const cachedItems = computed(() => (folderId.value === null ? undefined : folderStore.itemsByFolder[folderId.value]))
+const items = computed(() => cachedItems.value ?? [])
+const loading = computed(() => folder.value !== null && cachedItems.value === undefined && !loadFailed.value)
 const itemSummary = computed(() => {
   if (loading.value) return 'Loading…'
+  if (loadFailed.value) return 'Not loaded'
   const n = items.value.length
   return `${n} saved item${n === 1 ? '' : 's'}`
 })
 
 // *********** Methods *******************
+// Fetches the folder's items only if they aren't cached yet
 async function loadItems(id: number) {
-  loading.value = true
-  items.value = [] // Clear the previous folder's items
+  loadFailed.value = false
   try {
-    items.value = await getItems(id)
+    await folderStore.loadItems(id)
   } catch (error) {
+    loadFailed.value = true
     console.error('Error loading items:', error)
-  } finally {
-    loading.value = false
   }
 }
 

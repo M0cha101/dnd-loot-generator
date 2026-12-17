@@ -76,7 +76,7 @@
         <template #icon><i class="pi pi-book empty-icon" /></template>
         No items could be loaded. Check that the server is running, then try again.
         <template #actions>
-          <Button label="Try again" icon="pi pi-refresh" @click="loadItems" />
+          <Button label="Try again" icon="pi pi-refresh" @click="loadItems(true)" />
         </template>
       </EmptyState>
     </template>
@@ -91,8 +91,8 @@ import { ref, computed, onMounted } from 'vue'
 import type { BaseItem } from '@/types/baseItem'
 import type { ItemCardData } from '@/types/item'
 
-// *********** Load Services *************
-import { getBaseItems } from '@/services/baseItemService'
+// *********** Load Stores ***************
+import { useLibraryStore } from '@/stores/libraryStore'
 import { formatCategory } from '@/helpers/categoryHelpers'
 
 // *********** Load Components ***********
@@ -107,14 +107,17 @@ import SaveToFoldersPopover from '@/components/SaveToFoldersPopover.vue'
 
 // *********** Variables *****************
 const ALL = 'all' // The "All" chip's value
-const allItems = ref<BaseItem[]>([]) // The whole library (small enough to filter in the browser)
-const loading = ref(true) // true until the library has loaded, so the skeleton shows from the first paint
+const library = useLibraryStore() // fetched once, then reused on every visit
 const query = ref('') // Text typed into the search box
 const selectedCategory = ref(ALL)
 const savePopover = ref() // one shared "Save to…" popover for every card
 const chipSkeletonWidths = ['4.5rem', '10rem', '6rem', '6rem', '7rem'] // roughly the real chips' widths
 
 // *********** Computed Variables ********
+// The whole library (small enough to filter in the browser)
+const allItems = computed(() => library.items)
+// Skeleton until the library is here; also on the very first paint, before load() starts
+const loading = computed(() => library.status === 'idle' || library.status === 'loading')
 const normalizedQuery = computed(() => query.value.trim().toLowerCase())
 
 // Items matching the search, before the category filter (the chip counts use this)
@@ -161,19 +164,17 @@ function toCardData(item: BaseItem): ItemCardData {
   return { name: item.name, description: null, item_type: item.category, source: 'official' }
 }
 
-async function loadItems() {
-  loading.value = true
+// Uses the cached library if it's already loaded. `force` fetches it again ("Try again").
+async function loadItems(force = false) {
   try {
-    allItems.value = await getBaseItems()
+    await library.load(force)
   } catch (error) {
     console.error('Error loading items:', error)
-  } finally {
-    loading.value = false
   }
 }
 
 // *********** Lifecycle Hooks ***********
-onMounted(loadItems)
+onMounted(() => loadItems())
 </script>
 
 <style scoped>
