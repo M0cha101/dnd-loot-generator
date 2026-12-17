@@ -53,9 +53,10 @@
           <template #icon><FolderArt /></template>
           Find an item you like, press <strong>Save</strong> on its card and tick this folder. It will show up here.
           <template #actions>
-            <Button as="router-link" to="/browse" label="Browse items" />
-            <Button as="router-link" to="/generate" label="Generate loot" severity="secondary" outlined />
-            <Button as="router-link" to="/create" label="Create an item" severity="secondary" outlined />
+            <!-- Same pages, names and order as the nav bar -->
+            <Button as="router-link" to="/generate" label="Generate" severity="secondary" outlined />
+            <Button as="router-link" to="/browse" label="Browse" severity="secondary" outlined />
+            <Button as="router-link" to="/create" label="Create" severity="secondary" outlined />
           </template>
         </EmptyState>
         <div v-else class="item-grid">
@@ -243,7 +244,7 @@ watch(
 
 .folder-heading p {
   margin: 0;
-  color: #475569;
+  color: var(--app-text-muted);
 }
 
 .folder-header-actions {

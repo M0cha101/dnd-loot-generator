@@ -41,7 +41,7 @@ html {
 body {
   margin: 0;
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #0f172a;
+  color: var(--app-text);
   -webkit-font-smoothing: antialiased;
 }
 

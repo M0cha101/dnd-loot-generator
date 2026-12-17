@@ -1,0 +1,93 @@
+/* App colors for light and dark mode.
+   Components use these variables instead of hex codes, so the whole app
+   switches when <html> gets the "app-dark" class (see useTheme.ts). */
+
+:root {
+  color-scheme: light;
+
+  --app-bg: #ffffff; /* page background */
+  --app-surface: #ffffff; /* cards, panels, header */
+  --app-surface-muted: #f8fafc; /* form footers, empty states */
+  --app-surface-sunken: #f1f5f9; /* placeholder bars, dividers */
+  --app-border: #e2e8f0;
+  --app-border-strong: #cbd5e1;
+
+  --app-text: #0f172a; /* headings */
+  --app-text-body: #334155; /* body copy */
+  --app-text-muted: #475569; /* secondary text */
+  --app-text-subtle: #64748b; /* small notes */
+  --app-text-faint: #94a3b8; /* hints and placeholders */
+  --app-accent: #1d4ed8; /* blue for links, active tabs and icons */
+
+  /* Item type tags: a light tint with dark text from the same hue */
+  --cat-slate-bg: #f1f5f9;
+  --cat-slate-fg: #334155;
+  --cat-green-bg: #f0fdf4;
+  --cat-green-fg: #166534;
+  --cat-amber-bg: #fffbeb;
+  --cat-amber-fg: #92400e;
+  --cat-teal-bg: #f0fdfa;
+  --cat-teal-fg: #115e59;
+  --cat-purple-bg: #faf5ff;
+  --cat-purple-fg: #6b21a8;
+  --cat-pink-bg: #fdf2f8;
+  --cat-pink-fg: #9d174d;
+  --cat-indigo-bg: #eef2ff;
+  --cat-indigo-fg: #3730a3;
+  --cat-red-bg: #fef2f2;
+  --cat-red-fg: #991b1b;
+  --cat-cyan-bg: #ecfeff;
+  --cat-cyan-fg: #155e75;
+  --cat-blue-bg: #eff6ff;
+  --cat-blue-fg: #1e40af;
+}
+
+:root.app-dark {
+  color-scheme: dark;
+
+  --app-bg: #0b1120;
+  --app-surface: #131c2e;
+  --app-surface-muted: #172135;
+  --app-surface-sunken: #1e293b;
+  --app-border: #263248;
+  --app-border-strong: #364259;
+
+  --app-text: #f1f5f9;
+  --app-text-body: #cbd5e1;
+  --app-text-muted: #a3b1c6;
+  --app-text-subtle: #8b9ab0;
+  --app-text-faint: #64748b;
+  --app-accent: #60a5fa;
+
+  /* Item type tags: a see-through tint with light text from the same hue */
+  --cat-slate-bg: rgba(148, 163, 184, 0.16);
+  --cat-slate-fg: #cbd5e1;
+  --cat-green-bg: rgba(74, 222, 128, 0.14);
+  --cat-green-fg: #86efac;
+  --cat-amber-bg: rgba(251, 191, 36, 0.14);
+  --cat-amber-fg: #fcd34d;
+  --cat-teal-bg: rgba(45, 212, 191, 0.14);
+  --cat-teal-fg: #5eead4;
+  --cat-purple-bg: rgba(192, 132, 252, 0.16);
+  --cat-purple-fg: #d8b4fe;
+  --cat-pink-bg: rgba(244, 114, 182, 0.16);
+  --cat-pink-fg: #f9a8d4;
+  --cat-indigo-bg: rgba(129, 140, 248, 0.18);
+  --cat-indigo-fg: #c7d2fe;
+  --cat-red-bg: rgba(248, 113, 113, 0.16);
+  --cat-red-fg: #fca5a5;
+  --cat-cyan-bg: rgba(34, 211, 238, 0.14);
+  --cat-cyan-fg: #67e8f9;
+  --cat-blue-bg: rgba(96, 165, 250, 0.16);
+  --cat-blue-fg: #93c5fd;
+}
+
+body {
+  background: var(--app-bg);
+}
+
+/* Links styled as buttons (e.g. "Browse items" on an empty folder) shouldn't be underlined */
+a.p-button,
+a.p-button:hover {
+  text-decoration: none;
+}

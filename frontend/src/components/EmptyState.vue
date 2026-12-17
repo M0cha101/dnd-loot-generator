@@ -40,9 +40,9 @@ const titleId = useId()
   position: relative;
   overflow: hidden;
   padding: 3rem 2rem 2.5rem;
-  border: 1.5px dashed #cbd5e1;
+  border: 1.5px dashed var(--app-border-strong);
   border-radius: 16px;
-  background: #f8fafc;
+  background: var(--app-surface-muted);
 }
 
 .empty-state-backdrop {
@@ -73,13 +73,13 @@ h2 {
   margin: 0 0 0.5rem;
   font-size: 1.375rem;
   font-weight: 700;
-  color: #0f172a;
+  color: var(--app-text);
 }
 
 p {
   margin: 0;
   max-width: 30rem;
-  color: #475569;
+  color: var(--app-text-muted);
   line-height: 1.55;
 }
 

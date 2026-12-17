@@ -200,7 +200,7 @@ onMounted(loadItems)
 .browse-heading p,
 .summary {
   margin: 0;
-  color: #475569;
+  color: var(--app-text-muted);
 }
 
 .search {
@@ -220,10 +220,10 @@ onMounted(loadItems)
   gap: 0.5rem;
   min-height: 2.5rem;
   padding: 0 0.875rem;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--app-border-strong);
   border-radius: 999px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--app-surface);
+  color: var(--app-text-body);
   font: inherit;
   font-size: 0.875rem;
   font-weight: 500;
@@ -231,34 +231,34 @@ onMounted(loadItems)
 }
 
 .chip:hover {
-  border-color: #94a3b8;
+  border-color: var(--app-text-faint);
 }
 
 .chip.active {
   background: var(--p-primary-color);
   border-color: var(--p-primary-color);
-  color: #ffffff;
+  color: var(--p-primary-contrast-color);
 }
 
 .chip-count {
   padding: 0.0625rem 0.4375rem;
   border-radius: 999px;
-  background: #f1f5f9;
-  color: #475569;
+  background: var(--app-surface-sunken);
+  color: var(--app-text-muted);
   font-size: 0.75rem;
   font-weight: 600;
 }
 
 .chip.active .chip-count {
-  background: rgba(255, 255, 255, 0.2);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--p-primary-contrast-color) 20%, transparent);
+  color: var(--p-primary-contrast-color);
 }
 
 .card-skeleton {
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 12px;
 }
 
@@ -275,7 +275,7 @@ onMounted(loadItems)
   justify-content: space-between;
   min-height: 2.75rem;
   padding: 0.375rem 1.25rem;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--app-surface-sunken);
 }
 
 .item-grid {
@@ -286,6 +286,6 @@ onMounted(loadItems)
 
 .empty-icon {
   font-size: 2rem;
-  color: var(--p-primary-color);
+  color: var(--app-accent);
 }
 </style>

@@ -153,8 +153,8 @@ function openSavePopover(event: MouseEvent) {
 .form-card {
   flex: 999 1 520px;
   min-width: 0;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 16px;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
@@ -185,7 +185,7 @@ function openSavePopover(event: MouseEvent) {
 
 .char-count {
   font-size: 0.75rem;
-  color: #64748b;
+  color: var(--app-text-subtle);
 }
 
 .type-chips {
@@ -198,10 +198,10 @@ function openSavePopover(event: MouseEvent) {
 .type-chip {
   min-height: 2rem;
   padding: 0 0.75rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--app-border);
   border-radius: 999px;
-  background: #ffffff;
-  color: #334155;
+  background: var(--app-surface);
+  color: var(--app-text-body);
   font: inherit;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -209,8 +209,8 @@ function openSavePopover(event: MouseEvent) {
 }
 
 .type-chip:hover:not(.active) {
-  background: #f8fafc;
-  border-color: #cbd5e1;
+  background: var(--app-surface-muted);
+  border-color: var(--app-border-strong);
 }
 
 .type-chip:focus-visible {
@@ -224,15 +224,15 @@ function openSavePopover(event: MouseEvent) {
   gap: 0.625rem;
   padding: 0.75rem 0.875rem;
   border-radius: 8px;
-  background: #f8fafc;
+  background: var(--app-surface-muted);
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: #475569;
+  color: var(--app-text-muted);
 }
 
 .tip .pi {
   margin-top: 0.1875rem;
-  color: var(--p-primary-color);
+  color: var(--app-accent);
 }
 
 .form-footer {
@@ -242,14 +242,14 @@ function openSavePopover(event: MouseEvent) {
   justify-content: space-between;
   gap: 0.75rem;
   padding: 1rem 1.75rem;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--app-surface-sunken);
   border-radius: 0 0 16px 16px;
-  background: #f8fafc;
+  background: var(--app-surface-muted);
 }
 
 .status {
   font-size: 0.8125rem;
-  color: #475569;
+  color: var(--app-text-muted);
 }
 
 .form-actions {
@@ -273,7 +273,7 @@ function openSavePopover(event: MouseEvent) {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #475569;
+  color: var(--app-text-muted);
 }
 
 .preview-card {
@@ -283,14 +283,14 @@ function openSavePopover(event: MouseEvent) {
 /* Grey out the hint text while a field is empty */
 .preview-card.no-name :deep(.item-name),
 .preview-card.no-description :deep(.item-description) {
-  color: #94a3b8;
+  color: var(--app-text-faint);
 }
 
 .preview-note {
   margin: 0;
   font-size: 0.8125rem;
   line-height: 1.5;
-  color: #64748b;
+  color: var(--app-text-subtle);
 }
 
 /* Stacked on phones: the preview no longer needs to stick */

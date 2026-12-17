@@ -10,8 +10,7 @@
     <svg class="folder" width="120" height="58" viewBox="0 0 120 58" fill="none">
       <path
         d="M4 10a6 6 0 0 1 6-6h28l8 8h64a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z"
-        fill="var(--p-primary-100)"
-        stroke="var(--p-primary-color)"
+        stroke="var(--app-accent)"
         stroke-width="2"
         stroke-linejoin="round"
       />
@@ -32,8 +31,8 @@
   width: 64px;
   height: 76px;
   box-sizing: border-box;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 8px;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
 }
@@ -58,19 +57,23 @@
   height: 8px;
   margin-bottom: 3px;
   border-radius: 999px;
-  background: var(--p-primary-100);
+  background: color-mix(in srgb, var(--p-primary-color) 20%, transparent);
 }
 
 .line {
   width: 40px;
   height: 6px;
   border-radius: 3px;
-  background: #e2e8f0;
+  background: var(--app-border);
 }
 
 .line.short {
   width: 32px;
-  background: #f1f5f9;
+  background: var(--app-surface-sunken);
+}
+
+.folder path {
+  fill: color-mix(in srgb, var(--p-primary-color) 18%, var(--app-surface));
 }
 
 .folder {

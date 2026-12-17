@@ -143,8 +143,8 @@ function startRenaming(folder: Folder) {
   gap: 0.75rem;
   box-sizing: border-box;
   padding: 1rem;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 16px;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
 }
@@ -154,7 +154,7 @@ function startRenaming(folder: Folder) {
   align-items: center;
   justify-content: space-between;
   padding: 0 0.25rem 0.75rem;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--app-surface-sunken);
 }
 
 .folder-sidebar-header h2 {
@@ -163,7 +163,7 @@ function startRenaming(folder: Folder) {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #475569;
+  color: var(--app-text-muted);
 }
 
 /* Fills the rest of the panel; scrolls when there are more folders than fit */
@@ -192,8 +192,18 @@ function startRenaming(folder: Folder) {
   font-size: 0.9375rem;
 }
 
+/* The open folder: tinted blue, like the picked mode on the Generate page.
+   Set through PrimeVue's own color variables, since its selected-option rule
+   is more specific than anything we could write here. */
+.folder-sidebar :deep(.p-listbox) {
+  --p-listbox-option-selected-background: color-mix(in srgb, var(--app-accent) 12%, var(--app-surface));
+  --p-listbox-option-selected-focus-background: color-mix(in srgb, var(--app-accent) 18%, var(--app-surface));
+  --p-listbox-option-selected-color: var(--app-accent);
+  --p-listbox-option-selected-focus-color: var(--app-accent);
+}
+
 .folder-sidebar :deep(.p-listbox-option-selected) {
-  border-color: var(--p-primary-200);
+  border-color: color-mix(in srgb, var(--app-accent) 35%, transparent);
   font-weight: 600;
 }
 

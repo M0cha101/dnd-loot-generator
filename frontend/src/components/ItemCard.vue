@@ -45,8 +45,8 @@ const sourceLabel = computed(() => SOURCE_LABELS[props.item.source] ?? props.ite
 .item-card {
   display: flex;
   flex-direction: column;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 12px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
@@ -74,14 +74,14 @@ const sourceLabel = computed(() => SOURCE_LABELS[props.item.source] ?? props.ite
   font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.3;
-  color: #0f172a;
+  color: var(--app-text);
 }
 
 .item-description {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.55;
-  color: #334155;
+  color: var(--app-text-body);
   white-space: pre-line; /* keep line breaks typed into the description */
 }
 
@@ -91,12 +91,12 @@ const sourceLabel = computed(() => SOURCE_LABELS[props.item.source] ?? props.ite
   justify-content: space-between;
   min-height: 2.75rem;
   padding: 0.375rem 0.75rem 0.375rem 1.25rem;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--app-surface-sunken);
 }
 
 .item-source {
   font-size: 0.75rem;
-  color: #475569;
+  color: var(--app-text-muted);
 }
 
 .item-actions {

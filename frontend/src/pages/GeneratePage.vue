@@ -109,9 +109,9 @@ const modeOptions: { label: string; value: GenerateMode; hint: string }[] = [
 ]
 // Faded placeholder cards behind the empty state, hinting at what a roll looks like
 const ghostCards = [
-  { tilt: '-1.5deg', pill: '4.5rem', tint: '#fef3c7' },
-  { tilt: '0deg', pill: '6rem', tint: '#dbeafe' },
-  { tilt: '1.5deg', pill: '4rem', tint: '#dcfce7' },
+  { tilt: '-1.5deg', pill: '4.5rem', tint: 'var(--cat-amber-bg)' },
+  { tilt: '0deg', pill: '6rem', tint: 'var(--cat-blue-bg)' },
+  { tilt: '1.5deg', pill: '4rem', tint: 'var(--cat-green-bg)' },
 ]
 // Remember the last mode picked; Classic by default
 const mode = ref<GenerateMode>(localStorage.getItem(MODE_STORAGE_KEY) === 'ai' ? 'ai' : 'classic')
@@ -163,8 +163,8 @@ async function generate() {
   flex-direction: column;
   gap: 0.625rem;
   padding: 1.25rem;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 12px;
 }
 
@@ -177,13 +177,13 @@ async function generate() {
   width: 85%;
   height: 0.5625rem;
   border-radius: 4px;
-  background: #f1f5f9;
+  background: var(--app-surface-sunken);
 }
 
 .ghost-line.ghost-title {
   width: 70%;
   height: 0.875rem;
-  background: #e2e8f0;
+  background: var(--app-border);
 }
 
 .ghost-line.short {
@@ -197,7 +197,7 @@ async function generate() {
 .ghost-rule {
   height: 1px;
   margin-top: 0.375rem;
-  background: #f1f5f9;
+  background: var(--app-surface-sunken);
 }
 
 .chest-tile {
@@ -206,20 +206,20 @@ async function generate() {
   justify-content: center;
   width: 4.5rem;
   height: 4.5rem;
-  border: 1px solid #dbeafe;
+  border: 1px solid var(--app-border);
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--app-surface);
   box-shadow: 0 8px 24px rgba(29, 78, 216, 0.12);
-  color: var(--p-primary-color);
+  color: var(--app-accent);
 }
 
-/* Click one to switch mode; the picked one is outlined in blue */
+/* Click one to switch mode; the picked one is tinted blue */
 .mode-hint {
   padding: 0.375rem 0.875rem;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--app-border);
   border-radius: 999px;
-  background: #ffffff;
-  color: #475569;
+  background: var(--app-surface);
+  color: var(--app-text-muted);
   font-size: 0.8125rem;
   cursor: pointer;
 }
@@ -227,12 +227,16 @@ async function generate() {
 .mode-hint strong {
   margin-right: 0.25rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--app-text);
 }
 
 .mode-hint.active {
-  border-color: var(--p-primary-300);
-  background: var(--p-primary-50);
+  border-color: var(--app-accent);
+  background: color-mix(in srgb, var(--app-accent) 12%, var(--app-surface));
+}
+
+.mode-hint.active strong {
+  color: var(--app-accent);
 }
 
 /* One placeholder card on phones */
@@ -264,7 +268,7 @@ async function generate() {
 
 .header p {
   margin: 0;
-  color: #475569;
+  color: var(--app-text-muted);
 }
 
 .header-actions {

@@ -10,18 +10,24 @@ export type CategoryColor = {
   color: string
 }
 
-// Each pair is a light tint with a dark text color from the same hue (text contrast ≥ 4.5:1)
+// Each pair is a tint with a text color from the same hue (text contrast ≥ 4.5:1).
+// The values live in theme.css, so they change with light and dark mode.
+const cat = (hue: string): CategoryColor => ({
+  background: `var(--cat-${hue}-bg)`,
+  color: `var(--cat-${hue}-fg)`,
+})
+
 const COLORS = {
-  slate: { background: '#f1f5f9', color: '#334155' },
-  green: { background: '#f0fdf4', color: '#166534' },
-  amber: { background: '#fffbeb', color: '#92400e' },
-  teal: { background: '#f0fdfa', color: '#115e59' },
-  purple: { background: '#faf5ff', color: '#6b21a8' },
-  pink: { background: '#fdf2f8', color: '#9d174d' },
-  indigo: { background: '#eef2ff', color: '#3730a3' },
-  red: { background: '#fef2f2', color: '#991b1b' },
-  cyan: { background: '#ecfeff', color: '#155e75' },
-  blue: { background: '#eff6ff', color: '#1e40af' },
+  slate: cat('slate'),
+  green: cat('green'),
+  amber: cat('amber'),
+  teal: cat('teal'),
+  purple: cat('purple'),
+  pink: cat('pink'),
+  indigo: cat('indigo'),
+  red: cat('red'),
+  cyan: cat('cyan'),
+  blue: cat('blue'),
 } satisfies Record<string, CategoryColor>
 
 // The library's categories plus the Create page's suggested types.

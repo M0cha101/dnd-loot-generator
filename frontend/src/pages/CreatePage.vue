@@ -32,6 +32,6 @@ import ItemForm from '@/components/ItemForm.vue'
 
 .header p {
   margin: 0;
-  color: #475569;
+  color: var(--app-text-muted);
 }
 </style>
