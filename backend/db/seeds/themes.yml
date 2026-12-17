@@ -6,8 +6,8 @@
 # Keep prefixes to describing words: possessives like "Gambler's" read oddly before names
 # like "Tinker's Tools". Quirks and histories are one sentence each, no ending period needed.
 #
-# Re-run `bin/rails db:seed` after editing. New entries are added; edited ones are added as new
-# (delete the old row by hand if you reword something).
+# Re-run `bin/rails db:seed` after editing. The database is made to match this file: new
+# entries are added, and anything reworded or removed here is deleted there (whole themes too).
 
 Silly:
   prefixes: [Wobbly, Ticklish, Squeaky, Goofy]
@@ -218,3 +218,33 @@ Happiness:
     - "Was passed around at a village festival for generations"
     - "Was a gift between best friends that kept being returned as a joke"
     - "Belonged to a traveling bard who made everyone smile"
+
+Cosmic:
+  prefixes: [Starforged, Celestial, Nebulous, Void-Touched]
+  suffixes: [of the Stars, of the Endless Void, of the Falling Comet, of Distant Worlds]
+  quirks:
+    - "Tiny stars drift across its surface at night"
+    - "Points north, unless a comet is passing"
+    - "Feels weightless for a moment when you first pick it up"
+    - "Hums a low note that sounds like the night sky feels"
+  histories:
+    - "Fell to earth inside a meteor that left a crater the size of a village"
+    - "Belonged to an astronomer who claimed the stars spoke back"
+    - "Was found floating, perfectly still, above a mountaintop observatory"
+    - "Was traded by a stranger who said they had come a very long way"
+
+Eternity:
+  prefixes: [Ageless, Undying, Everlasting, Timeworn]
+  suffixes: [of Eternity, of the Endless Ages, of Forever, of the Turning Hourglass, of Infinity]
+  quirks:
+    - "Never gathers dust, no matter how long it sits"
+    - "Hums along with any clock in the room"
+    - "Looks brand new and ancient at the same time"
+    - "Has a small hourglass inside it that never runs out"
+    - "Its reflection holds a smaller copy of itself, and that one does too, forever"
+  histories:
+    - "Has been found in the ruins of three different empires"
+    - "Belonged to a monk who has been meditating for six hundred years"
+    - "Was sealed in a vault that was meant to stay closed until the end of time"
+    - "Appears in paintings from every age, always looking exactly the same"
+    - "Was made by a mathematician who spent their whole life trying to finish counting"
