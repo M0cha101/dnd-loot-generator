@@ -67,7 +67,29 @@
           </template>
         </EmptyState>
         <div v-else class="item-grid">
-          <ItemCard v-for="item in items" :key="item.id" :item="item" />
+          <!-- Edit and Delete appear when you hover over (or tab into) a card -->
+          <ItemCard v-for="item in items" :key="item.id" :item="item" reveal-actions>
+            <template #actions>
+              <Button
+                icon="pi pi-pen-to-square"
+                size="small"
+                variant="text"
+                severity="secondary"
+                :aria-label="`Edit ${item.name}`"
+                v-tooltip.bottom="'Edit'"
+                @click="editDialog.open(item)"
+              />
+              <Button
+                icon="pi pi-trash"
+                size="small"
+                variant="text"
+                severity="danger"
+                :aria-label="`Delete ${item.name}`"
+                v-tooltip.bottom="'Delete'"
+                @click="confirmDeleteItem(item)"
+              />
+            </template>
+          </ItemCard>
         </div>
       </template>
 
@@ -77,6 +99,8 @@
         It may have been deleted. Pick another folder on the left.
       </EmptyState>
     </section>
+
+    <ItemEditDialog ref="editDialog" />
   </div>
 </template>
 
@@ -84,6 +108,9 @@
 // *********** Load Libraries ************
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useConfirm } from 'primevue/useconfirm'
+import { useToast } from 'primevue/usetoast'
+import type { Item } from '@/types/item'
 
 // *********** Load Stores ***************
 import { useFolderStore } from '@/stores/foldersStore'
@@ -97,12 +124,16 @@ import FolderSidebar from '@/components/FolderSidebar.vue'
 import ItemCard from '@/components/ItemCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import FolderArt from '@/components/icons/FolderArt.vue'
+import ItemEditDialog from '@/components/ItemEditDialog.vue'
 
 // *********** Variables *****************
 const route = useRoute()
 const router = useRouter()
 const folderStore = useFolderStore()
 const confirmDeleteFolder = useDeleteFolder()
+const confirm = useConfirm()
+const toast = useToast()
+const editDialog = ref() // one shared Edit dialog for every card
 const loadFailed = ref(false) // True when the open folder's items couldn't be fetched
 const isRenaming = ref(false) // Whether the folder title is being edited
 const editName = ref('') // The new name being typed
@@ -138,6 +169,26 @@ async function loadItems(id: number) {
     loadFailed.value = true
     console.error('Error loading items:', error)
   }
+}
+
+// Asks first, then deletes the item from this folder
+function confirmDeleteItem(item: Item) {
+  confirm.require({
+    header: 'Delete item',
+    message: `Delete "${item.name}" from this folder? This can't be undone.`,
+    icon: 'pi pi-exclamation-triangle',
+    rejectProps: { label: 'Cancel', severity: 'secondary', outlined: true },
+    acceptProps: { label: 'Delete', severity: 'danger' },
+    accept: async () => {
+      try {
+        await folderStore.removeItem(item)
+        toast.add({ severity: 'success', summary: 'Deleted', detail: `${item.name} removed`, life: 2500 })
+      } catch (error) {
+        toast.add({ severity: 'error', summary: 'Delete failed', detail: 'Could not delete the item.', life: 3000 })
+        console.error('Error deleting item:', error)
+      }
+    },
+  })
 }
 
 // Makes an "Untitled" folder and opens it (used when there are no folders yet)

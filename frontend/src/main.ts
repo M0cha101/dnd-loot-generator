@@ -7,6 +7,7 @@ import { definePreset } from '@primeuix/themes'
 import 'primeicons/primeicons.css'
 import './theme.css'
 import ConfirmationService from 'primevue/confirmationservice'
+import Tooltip from 'primevue/tooltip'
 
 import App from './App.vue'
 import router from './router'
@@ -96,4 +97,5 @@ app.use(PrimeVue, {
 })
 app.use(ToastService)
 app.use(ConfirmationService)
+app.directive('tooltip', Tooltip)
 app.mount('#app')

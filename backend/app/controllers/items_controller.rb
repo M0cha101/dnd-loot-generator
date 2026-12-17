@@ -16,7 +16,7 @@ before_action :set_folder, only: [:index, :create]
   end
 
   def update
-    if @item.update(item_params)
+    if @item.update(edit_params)
       render json: @item
     else
       render json: @item.errors, status: :unprocessable_entity
@@ -38,6 +38,11 @@ before_action :set_folder, only: [:index, :create]
 
   def item_params
     params.require(:item).permit(:folder_id, :name, :description, :item_type, :source)
+  end
+
+  # Editing only changes what the person wrote; where it came from and which folder it's in stay put
+  def edit_params
+    params.require(:item).permit(:name, :description, :item_type)
   end
 
   def set_folder

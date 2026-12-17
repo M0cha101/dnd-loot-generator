@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import type { Folder } from '@/types/folder'
 import type { Item } from '@/types/item'
 import { createFolder, deleteFolder, getFolders, updateFolder } from '@/services/folderService'
-import { getItems } from '@/services/itemService'
+import { deleteItem, getItems, updateItem as saveItemEdits } from '@/services/itemService'
 
 // One shared list of folders, so the sidebar, the Saved page header and the
 // "save to folder" popover all stay in sync when a folder is added, renamed or deleted.
@@ -76,5 +76,33 @@ export const useFolderStore = defineStore('folders', () => {
     itemsByFolder.value[item.folder_id]?.push(item)
   }
 
-  return { folders, loaded, itemsByFolder, load, add, rename, remove, loadItems, addItem }
+  // Saves edits to an item, then swaps the new version into its folder's cache
+  async function updateItem(item: Item, fields: Pick<Item, 'name' | 'description' | 'item_type'>) {
+    const updated = await saveItemEdits(item.id, fields.name, fields.description, fields.item_type)
+    const list = itemsByFolder.value[item.folder_id]
+    const index = list?.findIndex((i) => i.id === item.id) ?? -1
+    if (list && index !== -1) list[index] = updated
+    return updated
+  }
+
+  // Deletes an item, then takes it out of its folder's cache
+  async function removeItem(item: Item) {
+    await deleteItem(item.id)
+    const list = itemsByFolder.value[item.folder_id]
+    if (list) itemsByFolder.value[item.folder_id] = list.filter((i) => i.id !== item.id)
+  }
+
+  return {
+    folders,
+    loaded,
+    itemsByFolder,
+    load,
+    add,
+    rename,
+    remove,
+    loadItems,
+    addItem,
+    updateItem,
+    removeItem,
+  }
 })

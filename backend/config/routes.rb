@@ -11,5 +11,6 @@ Rails.application.routes.draw do
     resources :folders, only: [:index, :create, :update, :destroy] do
       resources :items, only: [:index, :create]
     end
+    resources :items, only: [:update, :destroy] # edit and delete a saved item by its own id
   end
 end

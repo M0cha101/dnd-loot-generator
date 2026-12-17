@@ -10,21 +10,7 @@
         <div class="field">
           <label for="item-type">Type</label>
           <InputText id="item-type" v-model="form.item_type" placeholder="Pick one below or type your own" fluid />
-          <!-- Shortcuts for common types; any other type can still be typed in -->
-          <div role="group" aria-label="Common types" class="type-chips">
-            <button
-              v-for="chip in typeChips"
-              :key="chip.label"
-              type="button"
-              class="type-chip"
-              :class="{ active: chip.active }"
-              :style="chip.style"
-              :aria-pressed="chip.active"
-              @click="form.item_type = chip.label"
-            >
-              {{ chip.label }}
-            </button>
-          </div>
+          <TypeChips v-model="form.item_type" />
         </div>
 
         <div class="field">
@@ -75,13 +61,13 @@
 // *********** Load Libraries ************
 import { ref, computed } from 'vue'
 import type { Item, ItemCardData } from '@/types/item'
-import { SUGGESTED_TYPES, getCategoryColor, isSameCategory } from '@/helpers/categoryHelpers'
 
 // *********** Load Components ***********
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
 import ItemCard from '@/components/ItemCard.vue'
+import TypeChips from '@/components/TypeChips.vue'
 import SaveToFoldersPopover from '@/components/SaveToFoldersPopover.vue'
 
 // *********** Types *********************
@@ -100,15 +86,6 @@ const descriptionLength = computed(() => form.value.description?.length ?? 0)
 
 // Every field is required
 const canSave = computed(() => hasName.value && hasType.value && hasDescription.value)
-
-// Each chip in its category's colors; outlined in that color when it matches the typed type
-const typeChips = computed(() =>
-  SUGGESTED_TYPES.map((label) => {
-    const active = isSameCategory(form.value.item_type, label)
-    const { background, color } = getCategoryColor(label, 'custom')
-    return { label, active, style: active ? { background, color, borderColor: color } : undefined }
-  }),
-)
 
 // What the card shows while typing; empty fields show greyed-out hints
 const previewItem = computed<ItemCardData>(() => ({
@@ -186,36 +163,6 @@ function openSavePopover(event: MouseEvent) {
 .char-count {
   font-size: 0.75rem;
   color: var(--app-text-subtle);
-}
-
-.type-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.25rem;
-}
-
-.type-chip {
-  min-height: 2rem;
-  padding: 0 0.75rem;
-  border: 1px solid var(--app-border);
-  border-radius: 999px;
-  background: var(--app-surface);
-  color: var(--app-text-body);
-  font: inherit;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.type-chip:hover:not(.active) {
-  background: var(--app-surface-muted);
-  border-color: var(--app-border-strong);
-}
-
-.type-chip:focus-visible {
-  outline: 2px solid var(--p-primary-color);
-  outline-offset: 2px;
 }
 
 .tip {

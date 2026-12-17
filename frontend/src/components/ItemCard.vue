@@ -1,5 +1,5 @@
 <template>
-  <article class="item-card">
+  <article class="item-card" :class="{ 'reveal-actions': revealActions }">
     <div class="item-card-body">
       <span v-if="typeLabel" class="item-type" :style="typeColor">{{ typeLabel }}</span>
       <h3 class="item-name">{{ item.name }}</h3>
@@ -24,6 +24,7 @@ import { formatCategory, getCategoryColor } from '@/helpers/categoryHelpers'
 // *********** Props *********************
 const props = defineProps<{
   item: ItemCardData
+  revealActions?: boolean // hide the action buttons until the card is hovered or focused
 }>()
 
 // *********** Variables *****************
@@ -103,5 +104,29 @@ const sourceLabel = computed(() => SOURCE_LABELS[props.item.source] ?? props.ite
   display: flex;
   align-items: center;
   gap: 0.25rem;
+}
+
+/* Buttons that only appear on hover, or when tabbing into the card */
+.item-card.reveal-actions .item-actions {
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.item-card.reveal-actions:hover .item-actions,
+.item-card.reveal-actions:focus-within .item-actions {
+  opacity: 1;
+}
+
+/* Touch screens can't hover, so always show them there */
+@media (hover: none) {
+  .item-card.reveal-actions .item-actions {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-card.reveal-actions .item-actions {
+    transition: none;
+  }
 }
 </style>
