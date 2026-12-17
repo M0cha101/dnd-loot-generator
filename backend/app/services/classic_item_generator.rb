@@ -1,12 +1,12 @@
 # Classic (non-AI) loot: combines a random base item with a quirk and a history.
 # Quirks and histories are taken least recently used first, so repeats are rare.
 #
-#   ClassicItemGenerator.new.call(count: 6)
+#   ClassicItemGenerator.new.call(count: 8)
 #   # => [{ name: "Longsword", item_type: "weapons",
 #   #       description: "Hums quietly at night. Spent a century at the bottom of a lake.",
 #   #       source: "classic" }, ...]
 class ClassicItemGenerator
-  DEFAULT_COUNT = 6
+  DEFAULT_COUNT = 8
 
   def call(count: DEFAULT_COUNT)
     base_items = BaseItem.order(Arel.sql("RANDOM()")).limit(count).to_a

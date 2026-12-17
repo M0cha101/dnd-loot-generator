@@ -40,5 +40,16 @@ html {
 /* Let the header run edge to edge */
 body {
   margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #0f172a;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Form controls don't inherit the font by default */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 </style>

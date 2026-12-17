@@ -4,11 +4,14 @@
 
     <section class="saved-content">
       <!-- No folders at all yet -->
-      <div v-if="folderStore.loaded && folderStore.folders.length === 0" class="empty-state">
-        <i class="pi pi-folder" aria-hidden="true" />
-        <h1>No folders yet</h1>
-        <p>Create a folder with the + button, then save items into it from Browse, Generate or Create.</p>
-      </div>
+      <EmptyState v-if="folderStore.loaded && folderStore.folders.length === 0" title="No folders yet">
+        <template #icon><FolderArt /></template>
+        Folders keep the items you want to hold on to. Make one, then save items into it from Browse, Generate or
+        Create.
+        <template #actions>
+          <Button label="New folder" icon="pi pi-plus" @click="createFolder" />
+        </template>
+      </EmptyState>
 
       <!-- A folder is open -->
       <template v-else-if="folder">
@@ -46,19 +49,25 @@
         </div>
 
         <Skeleton v-if="loading" width="100%" height="12rem" borderRadius="12px" />
-        <p v-else-if="items.length === 0" class="muted">
-          Nothing in this folder yet. Save items into it from Browse, Generate or Create.
-        </p>
+        <EmptyState v-else-if="items.length === 0" :title="`Nothing in ${folder.name} yet`">
+          <template #icon><FolderArt /></template>
+          Find an item you like, press <strong>Save</strong> on its card and tick this folder. It will show up here.
+          <template #actions>
+            <Button as="router-link" to="/browse" label="Browse items" />
+            <Button as="router-link" to="/generate" label="Generate loot" severity="secondary" outlined />
+            <Button as="router-link" to="/create" label="Create an item" severity="secondary" outlined />
+          </template>
+        </EmptyState>
         <div v-else class="item-grid">
           <ItemCard v-for="item in items" :key="item.id" :item="item" />
         </div>
       </template>
 
       <!-- The URL points at a folder that doesn't exist -->
-      <div v-else-if="folderStore.loaded && route.params.id" class="empty-state">
-        <h1>Folder not found</h1>
-        <p>It may have been deleted. Pick another folder on the left.</p>
-      </div>
+      <EmptyState v-else-if="folderStore.loaded && route.params.id" title="Folder not found">
+        <template #icon><FolderArt /></template>
+        It may have been deleted. Pick another folder on the left.
+      </EmptyState>
     </section>
   </div>
 </template>
@@ -82,6 +91,8 @@ import InputText from 'primevue/inputtext'
 import Skeleton from 'primevue/skeleton'
 import FolderSidebar from '@/components/FolderSidebar.vue'
 import ItemCard from '@/components/ItemCard.vue'
+import EmptyState from '@/components/EmptyState.vue'
+import FolderArt from '@/components/icons/FolderArt.vue'
 
 // *********** Variables *****************
 const route = useRoute()
@@ -119,6 +130,16 @@ async function loadItems(id: number) {
     console.error('Error loading items:', error)
   } finally {
     loading.value = false
+  }
+}
+
+// Makes an "Untitled" folder and opens it (used when there are no folders yet)
+async function createFolder() {
+  try {
+    const newFolder = await folderStore.add()
+    router.push(`/saved/${newFolder.id}`)
+  } catch (error) {
+    console.error('Error adding folder:', error)
   }
 }
 
@@ -220,8 +241,7 @@ watch(
   font-weight: 700;
 }
 
-.folder-heading p,
-.muted {
+.folder-heading p {
   margin: 0;
   color: #475569;
 }
@@ -235,30 +255,5 @@ watch(
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1rem;
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 4rem 1rem;
-  text-align: center;
-  color: #475569;
-}
-
-.empty-state .pi {
-  font-size: 2rem;
-}
-
-.empty-state h1 {
-  margin: 0;
-  font-size: 1.375rem;
-  color: #0f172a;
-}
-
-.empty-state p {
-  margin: 0;
-  max-width: 28rem;
 }
 </style>

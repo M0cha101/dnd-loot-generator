@@ -74,8 +74,8 @@ class AiItemGeneratorTest < ActiveSupport::TestCase
   end
 
   test "never returns more than `count` items" do
-    client = FakeClient.new("items" => [item] * 8)
-    assert_equal 6, AiItemGenerator.new(client: client).call.size
+    client = FakeClient.new("items" => [item] * 10)
+    assert_equal 8, AiItemGenerator.new(client: client).call.size
   end
 
   test "raises when there are no usable items" do

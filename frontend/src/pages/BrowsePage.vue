@@ -61,6 +61,24 @@
           </template>
         </ItemCard>
       </div>
+
+      <!-- Nothing matches the search and category -->
+      <EmptyState v-else-if="isFiltered" title="No items match">
+        <template #icon><i class="pi pi-search empty-icon" /></template>
+        Try a shorter search, or look in all categories.
+        <template #actions>
+          <Button label="Clear filters" icon="pi pi-filter-slash" severity="secondary" outlined @click="clearFilters" />
+        </template>
+      </EmptyState>
+
+      <!-- The library came back empty (usually it failed to load) -->
+      <EmptyState v-else title="The library is empty">
+        <template #icon><i class="pi pi-book empty-icon" /></template>
+        No items could be loaded. Check that the server is running, then try again.
+        <template #actions>
+          <Button label="Try again" icon="pi pi-refresh" @click="loadItems" />
+        </template>
+      </EmptyState>
     </template>
 
     <SaveToFoldersPopover ref="savePopover" />
@@ -84,6 +102,7 @@ import InputIcon from 'primevue/inputicon'
 import InputText from 'primevue/inputtext'
 import Skeleton from 'primevue/skeleton'
 import ItemCard from '@/components/ItemCard.vue'
+import EmptyState from '@/components/EmptyState.vue'
 import SaveToFoldersPopover from '@/components/SaveToFoldersPopover.vue'
 
 // *********** Variables *****************
@@ -128,7 +147,15 @@ const summary = computed(() => {
   return `${n} item${n === 1 ? '' : 's'} in ${where}${matching}`
 })
 
+// True when a search or a category chip is hiding some items
+const isFiltered = computed(() => normalizedQuery.value !== '' || selectedCategory.value !== ALL)
+
 // *********** Methods *******************
+function clearFilters() {
+  query.value = ''
+  selectedCategory.value = ALL
+}
+
 // Shape a base item like a saved one so ItemCard can show it
 function toCardData(item: BaseItem): ItemCardData {
   return { name: item.name, description: null, item_type: item.category, source: 'official' }
@@ -255,5 +282,10 @@ onMounted(loadItems)
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1rem;
+}
+
+.empty-icon {
+  font-size: 2rem;
+  color: var(--p-primary-color);
 }
 </style>

@@ -21,7 +21,44 @@
     <!-- Shown when Live AI failed and Classic items were made instead -->
     <Message v-if="notice" severity="warn" closable @close="notice = null">{{ notice }}</Message>
 
-    <div class="item-grid">
+    <!-- Before the first roll -->
+    <EmptyState v-if="items.length === 0" title="The chest is empty" class="generate-empty">
+      <template #backdrop>
+        <div class="ghost-cards">
+          <div v-for="ghost in ghostCards" :key="ghost.tint" class="ghost-card" :style="{ rotate: ghost.tilt }">
+            <span class="ghost-pill" :style="{ width: ghost.pill, background: ghost.tint }" />
+            <span class="ghost-line ghost-title" />
+            <span class="ghost-line" />
+            <span class="ghost-line short" />
+            <span class="ghost-rule" />
+            <span class="ghost-line tiny" />
+          </div>
+        </div>
+      </template>
+      <template #icon>
+        <div class="chest-tile"><ChestIcon :size="36" /></div>
+      </template>
+      Roll for eight items at once. Keep the ones you like by saving them to a folder; anything unsaved is gone on
+      the next roll.
+      <template #actions>
+        <Button label="Generate loot" icon="pi pi-sparkles" size="large" :loading="loading" @click="generate" />
+      </template>
+      <template #footer>
+        <button
+          v-for="option in modeOptions"
+          :key="option.value"
+          type="button"
+          class="mode-hint"
+          :class="{ active: mode === option.value }"
+          :aria-pressed="mode === option.value"
+          @click="mode = option.value"
+        >
+          <strong>{{ option.label }}</strong> {{ option.hint }}
+        </button>
+      </template>
+    </EmptyState>
+
+    <div v-else class="item-grid">
       <ItemCard v-for="(item, index) in items" :key="index" :item="item">
         <template #actions>
           <Button
@@ -54,6 +91,8 @@ import Button from 'primevue/button'
 import SelectButton from 'primevue/selectbutton'
 import Message from 'primevue/message'
 import ItemCard from '@/components/ItemCard.vue'
+import EmptyState from '@/components/EmptyState.vue'
+import ChestIcon from '@/components/icons/ChestIcon.vue'
 import SaveToFoldersPopover from '@/components/SaveToFoldersPopover.vue'
 
 // *********** Variables *****************
@@ -64,9 +103,15 @@ const savePopover = ref() // one shared "Save to…" popover for every card
 const notice = ref<string | null>(null) // Why the last AI request fell back to Classic
 
 const MODE_STORAGE_KEY = 'generateMode'
-const modeOptions: { label: string; value: GenerateMode }[] = [
-  { label: 'Classic', value: 'classic' },
-  { label: 'Live AI', value: 'ai' },
+const modeOptions: { label: string; value: GenerateMode; hint: string }[] = [
+  { label: 'Classic', value: 'classic', hint: 'instant, built from the item tables' },
+  { label: 'Live AI', value: 'ai', hint: 'brand-new items, takes a few seconds' },
+]
+// Faded placeholder cards behind the empty state, hinting at what a roll looks like
+const ghostCards = [
+  { tilt: '-1.5deg', pill: '4.5rem', tint: '#fef3c7' },
+  { tilt: '0deg', pill: '6rem', tint: '#dbeafe' },
+  { tilt: '1.5deg', pill: '4rem', tint: '#dcfce7' },
 ]
 // Remember the last mode picked; Classic by default
 const mode = ref<GenerateMode>(localStorage.getItem(MODE_STORAGE_KEY) === 'ai' ? 'ai' : 'classic')
@@ -101,6 +146,104 @@ async function generate() {
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 1rem;
   margin-top: 1rem;
+}
+
+.generate-empty {
+  margin-top: 1rem;
+}
+
+.ghost-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.ghost-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1.25rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.ghost-pill {
+  height: 1.25rem;
+  border-radius: 999px;
+}
+
+.ghost-line {
+  width: 85%;
+  height: 0.5625rem;
+  border-radius: 4px;
+  background: #f1f5f9;
+}
+
+.ghost-line.ghost-title {
+  width: 70%;
+  height: 0.875rem;
+  background: #e2e8f0;
+}
+
+.ghost-line.short {
+  width: 60%;
+}
+
+.ghost-line.tiny {
+  width: 3.75rem;
+}
+
+.ghost-rule {
+  height: 1px;
+  margin-top: 0.375rem;
+  background: #f1f5f9;
+}
+
+.chest-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 1px solid #dbeafe;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(29, 78, 216, 0.12);
+  color: var(--p-primary-color);
+}
+
+/* Click one to switch mode; the picked one is outlined in blue */
+.mode-hint {
+  padding: 0.375rem 0.875rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.mode-hint strong {
+  margin-right: 0.25rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.mode-hint.active {
+  border-color: var(--p-primary-300);
+  background: var(--p-primary-50);
+}
+
+/* One placeholder card on phones */
+@media (max-width: 640px) {
+  .ghost-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ghost-card:not(:first-child) {
+    display: none;
+  }
 }
 
 /* Same title styles as the Browse, Create and Saved pages */

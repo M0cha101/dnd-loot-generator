@@ -1,12 +1,12 @@
 # AI loot: asks Gemini to invent items, then shapes them like ClassicItemGenerator's,
 # so the frontend gets the same fields whichever mode made them.
 #
-#   AiItemGenerator.new.call(count: 6, theme: "cursed and nautical")
+#   AiItemGenerator.new.call(count: 8, theme: "cursed and nautical")
 #   # => [{ name: "Navigator's Compass of False North", item_type: "Adventuring Gear",
 #   #       description: "Needle spins uncontrollably near freshwater. Led an entire fleet into the Maelstrom Gate.",
 #   #       source: "ai" }, ...]
 class AiItemGenerator
-  DEFAULT_COUNT = 6
+  DEFAULT_COUNT = 8
   INSPIRATION_COUNT = 4 # how many random objects from config/ai_inspirations.yml go in each prompt
 
   # The shape of one item. The "description" on each field tells Gemini what to put there,
