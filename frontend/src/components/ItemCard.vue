@@ -1,5 +1,9 @@
 <template>
-  <article class="item-card" :class="{ 'reveal-actions': revealActions }">
+  <article
+    class="item-card"
+    :class="{ 'reveal-actions': revealActions, 'hover-lift': !still }"
+    :style="{ '--item-tint': typeColor.color }"
+  >
     <div class="item-card-body">
       <span v-if="typeLabel" class="item-type" :style="typeColor">{{ typeLabel }}</span>
       <h3 class="item-name">{{ item.name }}</h3>
@@ -25,6 +29,7 @@ import { formatCategory, getCategoryColor } from '@/helpers/categoryHelpers'
 const props = defineProps<{
   item: ItemCardData
   revealActions?: boolean // hide the action buttons until the card is hovered or focused
+  still?: boolean // turn off the hover lift and glow (e.g. the Create page's preview)
 }>()
 
 // *********** Variables *****************
@@ -127,6 +132,30 @@ const sourceLabel = computed(() => SOURCE_LABELS[props.item.source] ?? props.ite
 @media (prefers-reduced-motion: reduce) {
   .item-card.reveal-actions .item-actions {
     transition: none;
+  }
+}
+
+/* Hover lift: on hover the card slowly rises and glows in its type's color,
+   then stays still so it's easy to read. Moving away lowers it back down. */
+.item-card.hover-lift {
+  transition:
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.7s ease,
+    border-color 0.7s ease;
+}
+
+.item-card.hover-lift:hover,
+.item-card.hover-lift:focus-within {
+  transform: translateY(-6px);
+  border-color: color-mix(in srgb, var(--item-tint) 45%, var(--app-border));
+  box-shadow: 0 16px 32px color-mix(in srgb, var(--item-tint) 20%, transparent);
+}
+
+/* No movement for people who turn motion off; they still get the glow */
+@media (prefers-reduced-motion: reduce) {
+  .item-card.hover-lift:hover,
+  .item-card.hover-lift:focus-within {
+    transform: none;
   }
 }
 </style>

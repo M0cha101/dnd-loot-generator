@@ -47,6 +47,7 @@
       <h2 class="preview-label">Preview</h2>
       <ItemCard
         :item="previewItem"
+        still
         class="preview-card"
         :class="{ 'no-name': !hasName, 'no-description': !hasDescription }"
       />
