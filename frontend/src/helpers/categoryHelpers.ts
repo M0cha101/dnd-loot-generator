@@ -24,13 +24,29 @@ const COLORS = {
   blue: { background: '#eff6ff', color: '#1e40af' },
 } satisfies Record<string, CategoryColor>
 
-// The library's categories. A custom type only gets a color if it names one of these.
+// The library's categories plus the Create page's suggested types.
+// A custom type only gets a color if it is exactly one of these.
 // Keys are normalized with normalizeCategory() below.
 const CATEGORY_COLORS: Record<string, CategoryColor> = {
   weapon: COLORS.red,
   armor: COLORS.blue,
   'adventuring gear': COLORS.green,
+  gear: COLORS.green,
   tool: COLORS.amber,
+  potion: COLORS.teal,
+  ring: COLORS.purple,
+  wondrous: COLORS.pink,
+  'wondrous item': COLORS.pink,
+  scroll: COLORS.indigo,
+  wand: COLORS.cyan,
+}
+
+// The quick-pick chips on the Create page. The type is still free text; these are shortcuts.
+export const SUGGESTED_TYPES = ['Weapon', 'Armor', 'Gear', 'Tool', 'Potion', 'Ring', 'Wondrous', 'Scroll', 'Wand']
+
+// True when two types are the same once case, plurals and dashes are ignored ("Potions" = "potion")
+export function isSameCategory(a: string | null | undefined, b: string | null | undefined) {
+  return normalizeCategory(a ?? '') === normalizeCategory(b ?? '')
 }
 
 // For non-custom items (e.g. AI generated later), a looser match on keywords.
@@ -62,7 +78,7 @@ function normalizeCategory(category: string) {
     .replace(/[-_]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/s$/, '') // singular, so "Weapon" and "weapons" match
+    .replace(/([^su])s$/, '$1') // singular, so "Weapon" and "weapons" match (but not "Wondrous" or "Glass")
     .replace(/^armour$/, 'armor')
 }
 

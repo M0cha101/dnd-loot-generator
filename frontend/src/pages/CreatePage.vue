@@ -14,9 +14,10 @@ import ItemForm from '@/components/ItemForm.vue'
 </script>
 
 <style scoped>
-/* One left-aligned column, the same width as the form */
+/* The form and its preview fill the page width */
 .create-page {
-  max-width: 600px;
+  display: flex;
+  flex-direction: column;
 }
 
 .header {
