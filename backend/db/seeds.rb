@@ -11,11 +11,20 @@
 BaseItemImporter.new.call
 puts "Seeded #{BaseItem.count} base items"
 
-# Quirks and histories for Classic generation, from db/seeds/*.yml.
-# find_or_create_by! skips any that are already in the table, so this is safe to re-run.
-{ Quirk => "quirks.yml", History => "histories.yml" }.each do |model, file|
-  YAML.load_file(Rails.root.join("db/seeds", file)).each do |text|
-    model.find_or_create_by!(text: text)
-  end
-  puts "Seeded #{model.count} #{model.table_name}"
+# Themes for Classic generation, from db/seeds/themes.yml. Each theme brings its own
+# title words, quirks and histories. find_or_create_by! skips rows that already exist,
+# so this is safe to re-run.
+YAML.load_file(Rails.root.join("db/seeds/themes.yml")).each do |name, parts|
+  theme = Theme.find_or_create_by!(name: name)
+  Array(parts["prefixes"]).each { |text| theme.title_parts.find_or_create_by!(kind: "prefix", text: text) }
+  Array(parts["suffixes"]).each { |text| theme.title_parts.find_or_create_by!(kind: "suffix", text: text) }
+  Array(parts["quirks"]).each { |text| theme.quirks.find_or_create_by!(text: text) }
+  Array(parts["histories"]).each { |text| theme.histories.find_or_create_by!(text: text) }
 end
+
+# Quirks and histories from before themes now live inside themes.yml, so remove the old copies
+Quirk.where(theme_id: nil).delete_all
+History.where(theme_id: nil).delete_all
+
+puts "Seeded #{Theme.count} themes, #{TitlePart.count} title parts, " \
+     "#{Quirk.count} quirks and #{History.count} histories"

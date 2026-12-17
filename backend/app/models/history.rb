@@ -3,5 +3,7 @@
 class History < ApplicationRecord
   include LeastRecentlyUsed
 
+  belongs_to :theme, optional: true # quirks from before themes have none
+
   validates :text, presence: true
 end
