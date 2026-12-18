@@ -31,13 +31,14 @@ before_action :set_folder, only: [:index, :create]
   private
 
   def set_item
-    @item = Item.find(params[:id])
+    # Only items in the user's own folders: anyone else's is "not found"
+    @item = Item.joins(:folder).where(folders: { user_id: current_user.id }).find(params[:id])
   rescue ActiveRecord::RecordNotFound
     render json: { error: 'Item not found' }, status: :not_found
   end
 
   def item_params
-    params.require(:item).permit(:folder_id, :name, :description, :item_type, :source)
+    params.require(:item).permit(:name, :description, :item_type, :source) # the folder comes from the URL
   end
 
   # Editing only changes what the person wrote; where it came from and which folder it's in stay put
@@ -46,7 +47,7 @@ before_action :set_folder, only: [:index, :create]
   end
 
   def set_folder
-    @folder = Folder.find(params[:folder_id])
+    @folder = current_user.folders.find(params[:folder_id])
   rescue ActiveRecord::RecordNotFound
     render json: { error: 'Folder not found' }, status: :not_found
   end

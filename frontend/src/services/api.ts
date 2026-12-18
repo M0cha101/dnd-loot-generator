@@ -1,1 +1,45 @@
 export const API_URL = 'http://localhost:3000/api'
+
+// A failed request, with the HTTP status and whatever JSON the backend sent back
+// (e.g. { email: ["has already been taken"] } or { error: "Invalid email or password" })
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public data: unknown,
+  ) {
+    super(`Request failed: ${status}`)
+  }
+}
+
+// Called when a request comes back 401 (the login ran out or was ended elsewhere).
+// The auth store sets this, so this file doesn't need to know about stores or the router.
+let onUnauthorized: (() => void) | null = null
+export function setUnauthorizedHandler(handler: () => void) {
+  onUnauthorized = handler
+}
+
+type ApiOptions = {
+  method?: string
+  body?: unknown // sent as JSON
+  skipUnauthorizedHandler?: boolean // for login calls, where a 401 just means "wrong password"
+}
+
+// Every request to the backend goes through here. It sends the login cookie,
+// sends and reads JSON, and throws an ApiError if the request fails.
+export async function apiFetch<T = void>(path: string, options: ApiOptions = {}): Promise<T> {
+  const response = await fetch(`${API_URL}${path}`, {
+    method: options.method ?? 'GET',
+    credentials: 'include', // the backend is on another port, so the cookie has to be asked for
+    headers: options.body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+  })
+
+  const text = await response.text()
+  const data = text ? JSON.parse(text) : undefined
+
+  if (!response.ok) {
+    if (response.status === 401 && !options.skipUnauthorizedHandler) onUnauthorized?.()
+    throw new ApiError(response.status, data)
+  }
+  return data as T
+}

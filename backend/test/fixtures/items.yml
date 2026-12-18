@@ -13,3 +13,10 @@ two:
   description: The blade glows like a coal when drawn.
   item_type: Weapon
   source: custom
+
+rivals:
+  folder: rivals
+  name: Rival's Dagger
+  description: Not yours.
+  item_type: Weapon
+  source: custom

@@ -6,6 +6,8 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   scope "/api" do
+    resources :users, only: [:create] # sign up
+    resource :session, only: [:show, :create, :destroy] # who's logged in, log in, log out
     resources :base_items, only: [:index]
     post "generate", to: "generate#create"
     resources :folders, only: [:index, :create, :update, :destroy] do

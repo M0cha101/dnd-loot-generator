@@ -1,52 +1,22 @@
 import type { Folder } from '@/types/folder'
-import { API_URL } from '@/services/api'
+import { apiFetch } from '@/services/api'
 
-// Index function to get all folders
-export async function getFolders(): Promise<Folder[]> {
-  const response = await fetch(`${API_URL}/folders`)
-  if (!response.ok) {
-    throw new Error(`Request failed: ${response.status}`)
-  }
-  return response.json()
+// Index function to get all of the logged-in user's folders
+export function getFolders(): Promise<Folder[]> {
+  return apiFetch('/folders')
 }
 
 // Create function to create a new folder
-export async function createFolder(name: string): Promise<Folder> {
-  const response = await fetch(`${API_URL}/folders`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ folder: { name } }),
-  })
-
-  if (!response.ok) {
-    throw new Error(`Request failed: ${response.status}`)
-  }
-  return response.json()
+export function createFolder(name: string): Promise<Folder> {
+  return apiFetch('/folders', { method: 'POST', body: { folder: { name } } })
 }
 
 // Update function to update an existing folder
-export async function updateFolder(id: number, name: string): Promise<Folder> {
-  const response = await fetch(`${API_URL}/folders/${id}`, {
-    method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ folder: { name } }),
-  })
-  if (!response.ok) {
-    throw new Error(`Request failed: ${response.status}`)
-  }
-  return response.json()
+export function updateFolder(id: number, name: string): Promise<Folder> {
+  return apiFetch(`/folders/${id}`, { method: 'PUT', body: { folder: { name } } })
 }
 
 // Delete function to delete a folder
-export async function deleteFolder(id: number): Promise<void> {
-  const response = await fetch(`${API_URL}/folders/${id}`, {
-    method: 'DELETE',
-  })
-  if (!response.ok) {
-    throw new Error(`Request failed: ${response.status}`)
-  }
+export function deleteFolder(id: number): Promise<void> {
+  return apiFetch(`/folders/${id}`, { method: 'DELETE' })
 }

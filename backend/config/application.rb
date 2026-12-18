@@ -28,5 +28,11 @@ module Backend
     # Middleware like session, flash, cookies can be added back manually.
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
+
+    # API-only apps leave out cookies; add them back so logins can use Rails' encrypted session cookie.
+    # The frontend runs on another port of localhost, which still counts as the same site, so :lax works.
+    config.session_store :cookie_store, key: "_loot_session", same_site: :lax
+    config.middleware.use ActionDispatch::Cookies
+    config.middleware.use config.session_store, config.session_options
   end
 end

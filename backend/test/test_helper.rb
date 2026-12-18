@@ -13,3 +13,13 @@ module ActiveSupport
     # Add more helper methods to be used by all tests here...
   end
 end
+
+module ActionDispatch
+  class IntegrationTest
+    # Logs in through the real endpoint, so the session cookie is set for the requests that follow
+    def sign_in_as(user, password: "password123")
+      post "/api/session", params: { email: user.email, password: password }, as: :json
+      assert_response :success
+    end
+  end
+end

@@ -3,13 +3,13 @@ class FoldersController < ApplicationController
 
   # GET /folders
   def index
-    @folders = Folder.order(:position, :name)
+    @folders = current_user.folders.order(:position, :name)
     render json: @folders
   end
 
   # POST /folders
   def create
-    @folder = Folder.new(folder_params)
+    @folder = current_user.folders.new(folder_params)
     if @folder.save
       render json: @folder, status: :created
     else
@@ -35,7 +35,8 @@ class FoldersController < ApplicationController
   private
 
   def set_folder
-    @folder = Folder.find(params[:id])
+    # Only the user's own folders: anyone else's is "not found"
+    @folder = current_user.folders.find(params[:id])
   rescue ActiveRecord::RecordNotFound
     render json: { error: 'Folder not found' }, status: :not_found
   end

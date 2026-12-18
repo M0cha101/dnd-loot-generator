@@ -2,6 +2,8 @@ require "test_helper"
 require "minitest/mock"
 
 class GenerateControllerTest < ActionDispatch::IntegrationTest
+  setup { sign_in_as users(:one) }
+
   test "POST /api/generate defaults to classic items" do
     post "/api/generate"
 

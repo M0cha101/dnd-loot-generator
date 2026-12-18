@@ -92,6 +92,14 @@ export const useFolderStore = defineStore('folders', () => {
     if (list) itemsByFolder.value[item.folder_id] = list.filter((i) => i.id !== item.id)
   }
 
+  // Forgets everything, so the next person to log in doesn't see these folders
+  function reset() {
+    folders.value = []
+    loaded.value = false
+    itemsByFolder.value = {}
+    pendingItems.clear()
+  }
+
   return {
     folders,
     loaded,
@@ -104,5 +112,6 @@ export const useFolderStore = defineStore('folders', () => {
     addItem,
     updateItem,
     removeItem,
+    reset,
   }
 })

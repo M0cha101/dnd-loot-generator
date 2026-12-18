@@ -1,10 +1,18 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-# Folder names must be unique (see the index on folders.name).
+# Folder names must be unique per user (see the index on folders user_id + name).
 
 one:
+  user: one
   name: Dragon's Hoard
   position: 1
 
 two:
+  user: one
   name: Goblin Camp
   position: 2
+
+# Someone else's folder, for checking users can't see or change each other's things
+rivals:
+  user: two
+  name: Rival's Stash
+  position: 1

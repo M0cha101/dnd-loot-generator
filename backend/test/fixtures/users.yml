@@ -1,0 +1,9 @@
+# Every fixture user's password is "password123" (see sign_in_as in test_helper.rb)
+
+one:
+  email: adventurer@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>
+
+two:
+  email: rival@example.com
+  password_digest: <%= BCrypt::Password.create("password123") %>

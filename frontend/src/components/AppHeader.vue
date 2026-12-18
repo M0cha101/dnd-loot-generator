@@ -19,44 +19,102 @@
         </RouterLink>
       </nav>
 
-      <!-- Light / dark switch: the knob slides over to the sun or the moon -->
-      <button
-        type="button"
-        role="switch"
-        class="theme-switch"
-        :class="{ dark: isDark }"
-        :aria-checked="isDark"
-        aria-label="Dark mode"
-        :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
-        @click="toggle"
-      >
-        <span class="track" aria-hidden="true">
-          <i class="pi pi-sun track-icon sun" />
-          <i class="pi pi-moon track-icon moon" />
-          <span class="knob">
-            <i class="pi" :class="isDark ? 'pi-moon' : 'pi-sun'" />
+      <div class="header-end">
+        <!-- Light / dark switch: the knob slides over to the sun or the moon -->
+        <button
+          type="button"
+          role="switch"
+          class="theme-switch"
+          :class="{ dark: isDark }"
+          :aria-checked="isDark"
+          aria-label="Dark mode"
+          :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
+          @click="toggle"
+        >
+          <span class="track" aria-hidden="true">
+            <i class="pi pi-sun track-icon sun" />
+            <i class="pi pi-moon track-icon moon" />
+            <span class="knob">
+              <i class="pi" :class="isDark ? 'pi-moon' : 'pi-sun'" />
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+
+        <!-- Profile button: opens a small menu with your email and "Log out" -->
+        <template v-if="auth.user">
+          <button
+            type="button"
+            class="profile-button"
+            aria-haspopup="true"
+            aria-controls="profile-menu"
+            :aria-label="`Account menu for ${auth.user.email}`"
+            title="Account"
+            @click="profileMenu.toggle($event)"
+          >
+            <Avatar icon="pi pi-user" shape="circle" class="profile-avatar" />
+          </button>
+          <Menu id="profile-menu" ref="profileMenu" :model="profileItems" popup />
+        </template>
+      </div>
     </div>
   </header>
 </template>
 
 <script setup lang="ts">
 // *********** Load Libraries ************
-import { useRoute } from 'vue-router'
+import { ref, computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import type { MenuItem } from 'primevue/menuitem'
+import { useToast } from 'primevue/usetoast'
 import { useTheme } from '@/composables/useTheme'
 import logoUrl from '@/assets/logo-chest.png' // the treasure chest logo
 
+// *********** Load Stores ***************
+import { useAuthStore } from '@/stores/authStore'
+
+// *********** Load Components ***********
+import Avatar from 'primevue/avatar'
+import Menu from 'primevue/menu'
+
 // *********** Variables *****************
 const route = useRoute()
+const router = useRouter()
+const toast = useToast()
+const auth = useAuthStore()
 const { isDark, toggle } = useTheme()
+const profileMenu = ref()
 const tabs = [
   { label: 'Generate', route: '/generate' },
   { label: 'Browse', route: '/browse' },
   { label: 'Create', route: '/create' },
   { label: 'Saved', route: '/saved' },
 ]
+
+// *********** Computed Variables ********
+// One group: the email is its heading (not clickable), with "Log out" under it
+const profileItems = computed<MenuItem[]>(() => [
+  {
+    label: auth.user?.email ?? '',
+    items: [{ label: 'Log out', icon: 'pi pi-sign-out', command: logOut }],
+  },
+])
+
+// *********** Methods *******************
+async function logOut() {
+  try {
+    await auth.logOut()
+  } catch (error) {
+    // The store forgets the user either way, so carry on to the login page
+    toast.add({
+      severity: 'warn',
+      summary: 'Logged out here',
+      detail: "Couldn't reach the server to end the session.",
+      life: 4000,
+    })
+    console.error(error)
+  }
+  router.push('/login')
+}
 </script>
 
 <style scoped>
@@ -118,8 +176,45 @@ const tabs = [
   border-bottom-color: var(--app-accent);
 }
 
-.theme-switch {
+.header-end {
   margin-left: auto; /* push to the right end of the nav bar */
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.profile-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem; /* 44px touch target */
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.profile-avatar {
+  background: var(--app-surface-sunken);
+  color: var(--app-text-muted);
+  border: 1px solid var(--app-border);
+  transition: border-color 0.15s ease;
+}
+
+.profile-button:hover .profile-avatar {
+  border-color: var(--app-border-strong);
+  color: var(--app-text);
+}
+
+.profile-button:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
+
+.theme-switch {
   display: flex;
   align-items: center;
   min-height: 2.75rem; /* 44px touch target */

@@ -34,5 +34,11 @@ export const useGenerateStore = defineStore('generate', () => {
     notice.value = null
   }
 
-  return { items, notice, loading, mode, generate, dismissNotice }
+  // Clears the last roll (on log out). Keeps the mode, since that's this browser's preference.
+  function reset() {
+    items.value = []
+    notice.value = null
+  }
+
+  return { items, notice, loading, mode, generate, dismissNotice, reset }
 })

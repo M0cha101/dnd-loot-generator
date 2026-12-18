@@ -1,6 +1,8 @@
 require "test_helper"
 
 class ItemsControllerTest < ActionDispatch::IntegrationTest
+  setup { sign_in_as users(:one) }
+
   test "PATCH /api/items/:id edits a saved item" do
     item = items(:two)
 
@@ -41,5 +43,31 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
 
     delete "/api/items/0"
     assert_response :not_found
+  end
+
+  test "someone else's items can't be listed, added to, edited or deleted" do
+    rivals_item = items(:rivals)
+    rivals_folder = folders(:rivals)
+
+    get "/api/folders/#{rivals_folder.id}/items"
+    assert_response :not_found
+
+    post "/api/folders/#{rivals_folder.id}/items", params: { item: { name: "Sneaky" } }, as: :json
+    assert_response :not_found
+
+    patch "/api/items/#{rivals_item.id}", params: { item: { name: "Mine now" } }, as: :json
+    assert_response :not_found
+    assert_equal "Rival's Dagger", rivals_item.reload.name
+
+    assert_no_difference("Item.count") { delete "/api/items/#{rivals_item.id}" }
+    assert_response :not_found
+  end
+
+  test "creating an item ignores a folder_id in the body" do
+    post "/api/folders/#{folders(:one).id}/items",
+         params: { item: { name: "Torch", folder_id: folders(:rivals).id, source: "custom" } }, as: :json
+
+    assert_response :created
+    assert_equal folders(:one).id, Item.find(response.parsed_body["id"]).folder_id
   end
 end
