@@ -4,12 +4,18 @@ A loot tool for D&D Dungeon Masters. Generate one-of-a-kind items, browse the of
 
 > 🚧 Work in progress. This is a personal project for learning Ruby on Rails, Vue, and working with external APIs.
 
+<img src="docs/screenshots/generate.png" alt="The Generate page showing eight generated items, each with a category, a themed name, a quirk and a history" width="800">
+
 ## Features
 
 ### Accounts
 - Sign up with an email and password, or log in. The whole app sits behind the login.
 - Each person has their own folders and saved items, and nobody else can see or change them.
 - The profile menu in the header shows who you're signed in as and holds **Send feedback**, a **Dark mode** switch, and **Log out**.
+
+<img src="docs/screenshots/login.png" alt="The login page, with Log in and Create account tabs" width="800">
+
+<img src="docs/screenshots/profile-menu.png" alt="The open profile menu: signed in as demo@example.com, Send feedback, a Dark mode switch, and Log out" width="420">
 
 ### Generate
 - One click rolls **eight new items** at once.
@@ -23,17 +29,25 @@ A loot tool for D&D Dungeon Masters. Generate one-of-a-kind items, browse the of
 - The full library of SRD equipment (weapons, armor, tools, adventuring gear and more), searchable by name and filterable by category.
 - Save anything straight into one or more folders.
 
+<img src="docs/screenshots/browse.png" alt="The Browse page: category filters with counts, a search box, and a grid of SRD items" width="800">
+
 ### Create
 - Write your own item (name, type, description) with a live preview of how its card will look.
 - Save it to one or more folders.
+
+<img src="docs/screenshots/create.png" alt="The Create page: name, type and description fields beside a live preview card" width="800">
 
 ### Saved
 - Your folders in a sidebar: create, rename, and delete them.
 - Open a folder to see its items, then edit or delete any of them.
 - Every card shows where the item came from: **Official**, **Generated**, or **Custom**.
 
+<img src="docs/screenshots/saved.png" alt="The Saved page: a folder sidebar and the open folder with its saved items" width="800">
+
 ### Also
 - Light and dark mode, remembered between visits.
+
+<img src="docs/screenshots/generate-dark.png" alt="The Generate page in dark mode, before the first roll, with the empty chest" width="800">
 - A **Support me** link to Ko-fi in the header.
 
 ## How generation works
