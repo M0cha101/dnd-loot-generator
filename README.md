@@ -51,42 +51,29 @@ Every generated item is built from whole, hand-written sentences, not stitched-t
 - **Categories are weighted** so the big ones don't crowd out the rest (half the library is adventuring gear).
 - **Least recently used first:** themes, title words, quirks and histories that were used recently go to the back of the line, so repeats are rare.
 
-### AI generation (switched off)
-
-The app can also have an AI (Google Gemini) invent brand-new items. The code is still in the repo, but it's **switched off**: every request makes regular generated loot, the AI is never called, and the Classic / Live AI picker is hidden.
-
-To turn it back on:
-1. Add a Gemini key with `bin/rails credentials:edit` (`gemini: api_key: ...`).
-2. Start Rails with `AI_ENABLED=true`.
-3. Set `VITE_AI_ENABLED=true` in `frontend/.env.development`.
-
-If the AI fails (quota, timeout, service down), the app falls back to regular loot and says so, so generating never breaks.
-
 ## Data Model
 
 | Table | Purpose | Key columns |
 |---|---|---|
 | `users` | Accounts | `email` (unique), `password_digest` (bcrypt hash) |
 | `folders` | A user's folders | `user_id`, `name` (unique per user), `position` |
-| `items` | Saved loot | `folder_id`, `name`, `description`, `item_type`, `source` (`official`, `classic`, `ai`, `custom`) |
+| `items` | Saved loot | `folder_id`, `name`, `description`, `item_type`, `source` (`official`, `classic`, `custom`) |
 | `base_items` | The SRD equipment library, used by Browse and Generate | `name`, `category`, `srd_index` |
 | `themes` | Moods for generated items | `name`, `last_used_at` |
 | `title_parts` | A theme's title words | `theme_id`, `kind` (`prefix` or `suffix`), `text`, `last_used_at` |
 | `quirks` | A theme's quirks | `theme_id`, `text`, `last_used_at` |
 | `histories` | A theme's backstories | `theme_id`, `text`, `last_used_at` |
 
-Saving makes a copy of an item, so it can be edited freely without affecting anything else. Generated items are stored with the source `classic`, from when there were two generation modes; the app shows them as **Generated**.
+Saving makes a copy of an item, so it can be edited freely without affecting anything else. Generated items are stored with the source `classic` and shown as **Generated**.
 
 ## Architecture
 
 ```
 Vue (browser)  →  Rails API  →  D&D 5e API   (seeding the base item library)
-                      │      →  Gemini API   (AI generation, switched off)
                       ↓
                    Postgres    (users, folders, items, base items, themes)
 ```
 
-- The frontend only talks to the Rails API, so API keys stay on the server.
 - **Logging in** uses Rails' encrypted session cookie. It's `HttpOnly`, so page scripts can't read it, and every request after login sends it automatically.
 - Every folder and item lookup goes through the logged-in user (`current_user.folders`), so someone else's folder or item simply comes back as "not found".
 - **Generating and browsing** return items to the browser without saving anything. **Saving** copies an item into a folder.
@@ -95,7 +82,7 @@ Vue (browser)  →  Rails API  →  D&D 5e API   (seeding the base item library)
 
 - **Backend:** Ruby on Rails 7.2 (API mode), PostgreSQL, bcrypt
 - **Frontend:** Vue 3, TypeScript, Vite, Pinia, Vue Router, PrimeVue
-- **External APIs:** D&D 5e API, Google Gemini (optional)
+- **External API:** D&D 5e API
 
 ## Running it locally
 
@@ -130,13 +117,13 @@ cd frontend && npm run type-check && npm run lint
 loot-generator/
 ├── backend/                  # Rails API
 │   ├── app/controllers/      # sessions, users, folders, items, base items, generate
-│   ├── app/services/         # loot generators, the 5e API importer, the Gemini client
+│   ├── app/services/         # loot generators, the 5e API importer
 │   └── db/seeds/themes.yml   # every theme's title words, quirks and histories
 └── frontend/                 # Vue app
     ├── src/pages/            # Login, Generate, Browse, Create, Saved
     ├── src/stores/           # Pinia stores (auth, folders, generate, library)
     ├── src/services/         # API calls (all through apiFetch in api.ts)
-    └── src/config.ts         # switches: AI on/off, Ko-fi and feedback links
+    └── src/config.ts         # Ko-fi and feedback links
 ```
 
 ## What's next
@@ -150,7 +137,7 @@ loot-generator/
 
 ## Goals
 
-- Practice calling external APIs: starting simple with the 5e API, then handling secrets, slow responses, failures, and usage limits with an AI API
+- Practice calling external APIs, starting with the 5e API
 - Get comfortable with Rails models, associations, authentication, and CRUD endpoints
 - Build a clean Vue frontend that talks to my own API
 - End up with a tool I actually use when prepping sessions
