@@ -20,40 +20,73 @@
       </nav>
 
       <div class="header-end">
-        <!-- Light / dark switch: the knob slides over to the sun or the moon -->
-        <button
-          type="button"
-          role="switch"
-          class="theme-switch"
-          :class="{ dark: isDark }"
-          :aria-checked="isDark"
-          aria-label="Dark mode"
-          :title="isDark ? 'Switch to light mode' : 'Switch to dark mode'"
-          @click="toggle"
-        >
-          <span class="track" aria-hidden="true">
-            <i class="pi pi-sun track-icon sun" />
-            <i class="pi pi-moon track-icon moon" />
-            <span class="knob">
-              <i class="pi" :class="isDark ? 'pi-moon' : 'pi-sun'" />
-            </span>
-          </span>
-        </button>
+        <!-- Tip jar: opens the Ko-fi page in a new tab (hidden until SUPPORT_URL is set in src/config.ts) -->
+        <Button
+          v-if="SUPPORT_URL"
+          as="a"
+          :href="SUPPORT_URL"
+          target="_blank"
+          rel="noopener"
+          label="Support me"
+          icon="pi pi-heart"
+          aria-label="Support me on Ko-fi (opens in a new tab)"
+          severity="secondary"
+          variant="text"
+          class="support-button"
+        />
 
-        <!-- Profile button: opens a small menu with your email and "Log out" -->
+        <!-- Profile button: opens the account menu (feedback, dark mode, log out) -->
         <template v-if="auth.user">
           <button
             type="button"
             class="profile-button"
+            :class="{ open: menuOpen }"
             aria-haspopup="true"
             aria-controls="profile-menu"
+            :aria-expanded="menuOpen"
             :aria-label="`Account menu for ${auth.user.email}`"
             title="Account"
             @click="profileMenu.toggle($event)"
           >
             <Avatar icon="pi pi-user" shape="circle" class="profile-avatar" />
           </button>
-          <Menu id="profile-menu" ref="profileMenu" :model="profileItems" popup />
+          <Menu
+            id="profile-menu"
+            ref="profileMenu"
+            :model="profileItems"
+            popup
+            class="profile-menu"
+            @show="menuOpen = true"
+            @hide="menuOpen = false"
+          >
+            <template #start>
+              <div class="signed-in">
+                <span class="signed-in-label">Signed in as</span>
+                <span class="signed-in-email" :title="auth.user.email">{{ auth.user.email }}</span>
+              </div>
+            </template>
+            <template #item="{ item, props }">
+              <a
+                v-bind="props.action"
+                :href="item.url"
+                :target="item.target"
+                @click="item.key === 'theme' && toggleThemeKeepingMenuOpen($event)"
+              >
+                <span :class="item.icon" class="p-menu-item-icon" aria-hidden="true" />
+                <span class="p-menu-item-label">{{ item.label }}</span>
+                <!-- The dark mode row shows a small switch on the right -->
+                <template v-if="item.key === 'theme'">
+                  <span class="mini-switch" :class="{ on: isDark }" aria-hidden="true"
+                    ><span class="mini-knob"
+                  /></span>
+                  <span class="visually-hidden">{{ isDark ? '(on)' : '(off)' }}</span>
+                </template>
+                <span v-else-if="item.target === '_blank'" class="visually-hidden"
+                  >(opens in a new tab)</span
+                >
+              </a>
+            </template>
+          </Menu>
         </template>
       </div>
     </div>
@@ -68,12 +101,14 @@ import type { MenuItem } from 'primevue/menuitem'
 import { useToast } from 'primevue/usetoast'
 import { useTheme } from '@/composables/useTheme'
 import logoUrl from '@/assets/logo-chest.png' // the treasure chest logo
+import { SUPPORT_URL, FEEDBACK_URL, FEEDBACK_EMAIL_FIELD } from '@/config'
 
 // *********** Load Stores ***************
 import { useAuthStore } from '@/stores/authStore'
 
 // *********** Load Components ***********
 import Avatar from 'primevue/avatar'
+import Button from 'primevue/button'
 import Menu from 'primevue/menu'
 
 // *********** Variables *****************
@@ -83,6 +118,7 @@ const toast = useToast()
 const auth = useAuthStore()
 const { isDark, toggle } = useTheme()
 const profileMenu = ref()
+const menuOpen = ref(false) // to keep the avatar highlighted while its menu is open
 const tabs = [
   { label: 'Generate', route: '/generate' },
   { label: 'Browse', route: '/browse' },
@@ -91,15 +127,35 @@ const tabs = [
 ]
 
 // *********** Computed Variables ********
-// One group: the email is its heading (not clickable), with "Log out" under it
+// The account menu: who you are (the #start slot), then feedback, dark mode and log out
 const profileItems = computed<MenuItem[]>(() => [
-  {
-    label: auth.user?.email ?? '',
-    items: [{ label: 'Log out', icon: 'pi pi-sign-out', command: logOut }],
-  },
+  ...(feedbackUrl.value
+    ? [{ label: 'Send feedback', icon: 'pi pi-comment', url: feedbackUrl.value, target: '_blank' }]
+    : []),
+  { key: 'theme', label: 'Dark mode', icon: 'pi pi-moon' }, // handled in the #item slot, so the menu stays open
+  { separator: true },
+  { label: 'Log out', icon: 'pi pi-sign-out', command: logOut },
 ])
 
+// The feedback form link, with the user's email filled in when the form has a field for it
+const feedbackUrl = computed(() => {
+  if (!FEEDBACK_URL) return ''
+  const url = new URL(FEEDBACK_URL)
+  if (FEEDBACK_EMAIL_FIELD && auth.user) {
+    url.searchParams.set('usp', 'pp_url') // tells Google Forms to use the pre-filled answers
+    url.searchParams.set(FEEDBACK_EMAIL_FIELD, auth.user.email)
+  }
+  return url.toString()
+})
+
 // *********** Methods *******************
+// The menu closes after any item is clicked. Stopping the click here, before it reaches the menu,
+// keeps it open, so you can flip dark mode back and forth and see the switch move.
+function toggleThemeKeepingMenuOpen(event: MouseEvent) {
+  event.stopPropagation()
+  toggle()
+}
+
 async function logOut() {
   try {
     await auth.logOut()
@@ -200,13 +256,18 @@ async function logOut() {
 .profile-avatar {
   background: var(--app-surface-sunken);
   color: var(--app-text-muted);
-  border: 1px solid var(--app-border);
-  transition: border-color 0.15s ease;
+  transition: box-shadow 0.15s ease;
 }
 
 .profile-button:hover .profile-avatar {
-  border-color: var(--app-border-strong);
   color: var(--app-text);
+}
+
+/* A soft blue ring while the menu is open */
+.profile-button.open .profile-avatar {
+  box-shadow:
+    0 0 0 2px var(--app-surface),
+    0 0 0 4px color-mix(in srgb, var(--app-accent) 45%, transparent);
 }
 
 .profile-button:focus-visible {
@@ -214,76 +275,95 @@ async function logOut() {
   outline-offset: 2px;
 }
 
-.theme-switch {
-  display: flex;
-  align-items: center;
-  min-height: 2.75rem; /* 44px touch target */
-  padding: 0 0.25rem;
-  border: 0;
-  background: none;
-  cursor: pointer;
+.support-button {
+  text-decoration: none;
+  color: var(--app-text-muted);
 }
 
-.track {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 3.75rem;
-  height: 2rem;
-  padding: 0 0.5rem;
-  box-sizing: border-box;
-  border: 1px solid var(--app-border);
-  border-radius: 999px;
-  background: var(--app-surface-sunken);
-  transition: background-color 0.2s ease;
+/* A warm heart, so it stands out a little without competing with the tabs */
+.support-button :deep(.p-button-icon) {
+  color: #e11d48;
 }
 
-.track-icon {
+.app-dark .support-button :deep(.p-button-icon) {
+  color: #fb7185;
+}
+
+/* Just the heart on narrow screens, to save room */
+@media (max-width: 640px) {
+  .support-button :deep(.p-button-label) {
+    display: none;
+  }
+}
+
+.signed-in {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  max-width: 15rem;
+  padding: 0.625rem 0.75rem 0.75rem;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.signed-in-label {
   font-size: 0.75rem;
   color: var(--app-text-subtle);
 }
 
-/* The sliding circle, showing the current mode's icon */
-.knob {
+.signed-in-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+/* The little on/off switch on the dark mode row */
+.mini-switch {
+  position: relative;
+  flex: none;
+  width: 2rem;
+  height: 1.125rem;
+  margin-left: auto;
+  border-radius: 999px;
+  background: var(--app-border-strong);
+  transition: background-color 0.2s ease;
+}
+
+.mini-knob {
   position: absolute;
-  top: 0.1875rem;
-  left: 0.1875rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
+  top: 0.125rem;
+  left: 0.125rem;
+  width: 0.875rem;
+  height: 0.875rem;
   border-radius: 50%;
-  background: var(--app-surface);
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
-  color: #d97706; /* sun: amber */
-  font-size: 0.8125rem;
+  background: #ffffff;
   transition: transform 0.2s ease;
 }
 
-.theme-switch.dark .knob {
-  transform: translateX(1.75rem);
-  background: var(--app-border-strong);
-  color: #c7d2fe; /* moon: pale indigo */
+.mini-switch.on {
+  background: var(--p-primary-color);
 }
 
-.theme-switch:hover .track {
-  border-color: var(--app-border-strong);
+.mini-switch.on .mini-knob {
+  transform: translateX(0.875rem);
 }
 
-.theme-switch:focus-visible {
-  outline: none;
-}
-
-.theme-switch:focus-visible .track {
-  outline: 2px solid var(--p-primary-color);
-  outline-offset: 2px;
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track,
-  .knob {
+  .profile-avatar,
+  .mini-switch,
+  .mini-knob {
     transition: none;
   }
 }
