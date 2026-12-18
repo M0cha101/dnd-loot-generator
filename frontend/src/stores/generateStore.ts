@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import type { ItemCardData } from '@/types/item'
 import type { GenerateMode } from '@/types/generate'
 import { generateLoot } from '@/services/generateService'
+import { AI_ENABLED } from '@/config'
 
 const MODE_STORAGE_KEY = 'generateMode'
 
@@ -13,8 +14,9 @@ export const useGenerateStore = defineStore('generate', () => {
   const notice = ref<string | null>(null) // Why the last AI request fell back to Classic
   const loading = ref(false)
 
-  // Remember the last mode picked between visits; Classic by default
-  const mode = ref<GenerateMode>(localStorage.getItem(MODE_STORAGE_KEY) === 'ai' ? 'ai' : 'classic')
+  // Remember the last mode picked between visits; Classic by default, and always while AI is switched off
+  const savedMode = localStorage.getItem(MODE_STORAGE_KEY)
+  const mode = ref<GenerateMode>(AI_ENABLED && savedMode === 'ai' ? 'ai' : 'classic')
   watch(mode, (value) => localStorage.setItem(MODE_STORAGE_KEY, value))
 
   // Rolls a new set of items. Keeps running if you leave the page, so the

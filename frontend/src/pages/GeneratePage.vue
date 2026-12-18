@@ -7,6 +7,7 @@
       </div>
       <div class="header-actions">
         <SelectButton
+          v-if="AI_ENABLED"
           v-model="mode"
           :options="modeOptions"
           optionLabel="label"
@@ -64,7 +65,8 @@
           @click="generate"
         />
       </template>
-      <template #footer>
+      <!-- Classic / Live AI picker, only while AI is switched on (see src/config.ts) -->
+      <template v-if="AI_ENABLED" #footer>
         <button
           v-for="option in modeOptions"
           :key="option.value"
@@ -103,6 +105,7 @@ import { ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useToast } from 'primevue/usetoast'
 import type { GenerateMode } from '@/types/generate'
+import { AI_ENABLED } from '@/config'
 
 // *********** Load Stores ***************
 import { useGenerateStore } from '@/stores/generateStore'

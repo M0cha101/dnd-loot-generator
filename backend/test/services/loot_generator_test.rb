@@ -18,8 +18,18 @@ class LootGeneratorTest < ActiveSupport::TestCase
     end
   end
 
-  def generate(mode, ai: FakeGenerator.new(AI_ITEMS))
-    LootGenerator.new(classic: FakeGenerator.new(CLASSIC_ITEMS), ai: ai).call(mode: mode)
+  def generate(mode, ai: FakeGenerator.new(AI_ITEMS), ai_enabled: true)
+    LootGenerator.new(classic: FakeGenerator.new(CLASSIC_ITEMS), ai: ai, ai_enabled: ai_enabled).call(mode: mode)
+  end
+
+  test "with AI switched off, ai mode quietly makes classic loot and never calls the AI" do
+    ai = FakeGenerator.new(raises: RuntimeError.new("the AI should not be called"))
+
+    assert_equal({ mode: "classic", items: CLASSIC_ITEMS, notice: nil }, generate("ai", ai: ai, ai_enabled: false))
+  end
+
+  test "AI is switched off by default" do
+    assert_not Rails.configuration.x.ai_enabled
   end
 
   test "classic mode uses the classic generator" do

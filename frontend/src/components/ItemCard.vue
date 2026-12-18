@@ -35,7 +35,7 @@ const props = defineProps<{
 // *********** Variables *****************
 const SOURCE_LABELS: Record<ItemSource, string> = {
   official: 'Official',
-  classic: 'Classic',
+  classic: 'Generated', // stored as "classic": the name from when there was also a Live AI mode
   ai: 'AI generated',
   custom: 'Custom',
 }

@@ -63,6 +63,9 @@ router.isReady().finally(() => (routerReady.value = true))
 .app-loading-logo {
   display: block;
   image-rendering: pixelated; /* keep the pixel art sharp instead of blurring it */
+  /* The art fills only the left 32 of its 38 pixels (and leaves 1 blank row at the bottom),
+     so nudge it by half the blank space (×2 for the 2× drawing) to look centered */
+  transform: translate(6px, 1px);
 }
 
 .app-loading-spinner {
@@ -91,6 +94,12 @@ router.isReady().finally(() => (routerReady.value = true))
    when a page becomes tall enough to scroll (e.g. after generating loot) */
 html {
   scrollbar-gutter: stable;
+}
+
+/* ...except on the full-screen loading and login screens, which never scroll:
+   there the empty gutter would push their centered content to the left */
+html:has(.app-loading, .login-page) {
+  scrollbar-gutter: auto;
 }
 
 /* Let the header run edge to edge */

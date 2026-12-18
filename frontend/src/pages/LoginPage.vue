@@ -214,6 +214,9 @@ function redirectTarget() {
 .login-logo {
   display: block;
   image-rendering: pixelated; /* keep the pixel art sharp instead of blurring it */
+  /* The art fills only the left 32 of its 38 pixels (and leaves 1 blank row at the bottom),
+     so nudge it by half the blank space (×2 for the 2× drawing) to look centered */
+  transform: translate(6px, 1px);
 }
 
 h1 {

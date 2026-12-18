@@ -29,6 +29,11 @@ module Backend
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
+    # Live AI (Gemini) loot is switched off: every request makes Classic loot, and the
+    # Gemini key is never read. Start the server with AI_ENABLED=true to turn it back on
+    # (and set VITE_AI_ENABLED=true in the frontend to show the mode switch again).
+    config.x.ai_enabled = ENV["AI_ENABLED"] == "true"
+
     # API-only apps leave out cookies; add them back so logins can use Rails' encrypted session cookie.
     # The frontend runs on another port of localhost, which still counts as the same site, so :lax works.
     config.session_store :cookie_store, key: "_loot_session", same_site: :lax
