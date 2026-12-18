@@ -36,7 +36,8 @@
         </div>
       </template>
       <template #icon>
-        <div class="chest-tile"><ChestIcon :size="36" /></div>
+        <!-- 38×38 pixel art, drawn at exactly 2× so the pixels stay crisp -->
+        <div class="chest-tile"><img :src="emptyChestUrl" alt="" class="chest-img" width="76" height="76" /></div>
       </template>
       Roll for eight items at once. Keep the ones you like by saving them to a folder; anything unsaved is gone on
       the next roll.
@@ -92,7 +93,7 @@ import SelectButton from 'primevue/selectbutton'
 import Message from 'primevue/message'
 import ItemCard from '@/components/ItemCard.vue'
 import EmptyState from '@/components/EmptyState.vue'
-import ChestIcon from '@/components/icons/ChestIcon.vue'
+import emptyChestUrl from '@/assets/logo-chest-empty.png' // the empty chest for the empty state
 import SaveToFoldersPopover from '@/components/SaveToFoldersPopover.vue'
 
 // *********** Variables *****************
@@ -195,13 +196,21 @@ async function generate() {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 4.5rem;
-  height: 4.5rem;
+  width: 6rem;
+  height: 6rem;
   border: 1px solid var(--app-border);
   border-radius: 20px;
   background: var(--app-surface);
   box-shadow: 0 8px 24px rgba(29, 78, 216, 0.12);
   color: var(--app-accent);
+}
+
+.chest-img {
+  display: block;
+  image-rendering: pixelated; /* keep the pixel art sharp instead of blurring it */
+  /* The art fills only the left 32 of its 38 pixels (and leaves 1 blank row at the bottom),
+     so nudge it by half the blank space (×2 for the 2× drawing) to look centered in the tile */
+  transform: translate(6px, 1px);
 }
 
 /* Click one to switch mode; the picked one is tinted blue */
