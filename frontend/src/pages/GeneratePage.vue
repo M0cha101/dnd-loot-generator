@@ -14,18 +14,30 @@
           :allowEmpty="false"
           aria-label="Generation mode"
         />
-        <Button @click="generate" label="Generate loot" :loading="loading" class="generate-button" />
+        <Button
+          @click="generate"
+          label="Generate loot"
+          :loading="loading"
+          class="generate-button"
+        />
       </div>
     </div>
 
     <!-- Shown when Live AI failed and Classic items were made instead -->
-    <Message v-if="notice" severity="warn" closable @close="generateStore.dismissNotice()">{{ notice }}</Message>
+    <Message v-if="notice" severity="warn" closable @close="generateStore.dismissNotice()">{{
+      notice
+    }}</Message>
 
     <!-- Before the first roll -->
-    <EmptyState v-if="items.length === 0" title="The chest is empty" class="generate-empty">
+    <EmptyState v-if="items.length === 0" title="The chest is empty!" class="generate-empty">
       <template #backdrop>
         <div class="ghost-cards">
-          <div v-for="ghost in ghostCards" :key="ghost.tint" class="ghost-card" :style="{ rotate: ghost.tilt }">
+          <div
+            v-for="ghost in ghostCards"
+            :key="ghost.tint"
+            class="ghost-card"
+            :style="{ rotate: ghost.tilt }"
+          >
             <span class="ghost-pill" :style="{ width: ghost.pill, background: ghost.tint }" />
             <span class="ghost-line ghost-title" />
             <span class="ghost-line" />
@@ -37,12 +49,20 @@
       </template>
       <template #icon>
         <!-- 38×38 pixel art, drawn at exactly 2× so the pixels stay crisp -->
-        <div class="chest-tile"><img :src="emptyChestUrl" alt="" class="chest-img" width="76" height="76" /></div>
+        <div class="chest-tile">
+          <img :src="emptyChestUrl" alt="" class="chest-img" width="76" height="76" />
+        </div>
       </template>
-      Roll for eight items at once. Keep the ones you like by saving them to a folder; anything unsaved is gone on
-      the next roll.
+      Roll for eight items at once. Keep the ones you like by saving them to a folder; anything
+      unsaved is gone on the next roll.
       <template #actions>
-        <Button label="Generate loot" icon="pi pi-sparkles" size="large" :loading="loading" @click="generate" />
+        <Button
+          label="Generate loot"
+          icon="pi pi-sparkles"
+          size="large"
+          :loading="loading"
+          @click="generate"
+        />
       </template>
       <template #footer>
         <button
@@ -126,7 +146,12 @@ async function generate() {
   try {
     await generateStore.generate()
   } catch (error) {
-    toast.add({ severity: 'error', summary: 'Generate failed', detail: 'Could not generate loot.', life: 3000 })
+    toast.add({
+      severity: 'error',
+      summary: 'Generate failed',
+      detail: 'Could not generate loot.',
+      life: 3000,
+    })
     console.error(error)
   }
 }
