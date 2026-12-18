@@ -13,7 +13,9 @@ class QuirkTest < ActiveSupport::TestCase
     picked.each do |quirk|
       assert_in_delta Time.current, quirk.reload.last_used_at, 5.seconds
     end
-    assert_in_delta 1.hour.ago, quirks(:used_recently).reload.last_used_at, 5.seconds
+    # Not picked, so still stamped about an hour ago (the fixture's time is set when fixtures load,
+    # which can be a while before this test runs, so don't compare it to the clock to the second)
+    assert_operator quirks(:used_recently).reload.last_used_at, :<, 30.minutes.ago
   end
 
   test "taking one at a time cycles through every quirk before repeating" do

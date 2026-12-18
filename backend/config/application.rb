@@ -36,7 +36,9 @@ module Backend
 
     # API-only apps leave out cookies; add them back so logins can use Rails' encrypted session cookie.
     # The frontend runs on another port of localhost, which still counts as the same site, so :lax works.
-    config.session_store :cookie_store, key: "_loot_session", same_site: :lax
+    # expire_after: a login ends after 2 weeks without using the app (each request pushes it back).
+    # The expiry is written inside the encrypted cookie too, so even a copied cookie stops working.
+    config.session_store :cookie_store, key: "_loot_session", same_site: :lax, expire_after: 2.weeks
     config.middleware.use ActionDispatch::Cookies
     config.middleware.use config.session_store, config.session_options
   end

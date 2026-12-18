@@ -70,4 +70,39 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
     assert_response :created
     assert_equal folders(:one).id, Item.find(response.parsed_body["id"]).folder_id
   end
+
+  test "an unknown source is a 422, not a crash" do
+    assert_no_difference("Item.count") do
+      post "/api/folders/#{folders(:one).id}/items", params: { item: { name: "Torch", source: "bogus" } }, as: :json
+    end
+    assert_response :unprocessable_entity
+  end
+
+  test "official, generated and custom items can be saved, but not AI ones while AI is off" do
+    %w[official classic custom].each do |source|
+      post "/api/folders/#{folders(:one).id}/items", params: { item: { name: "Torch", source: source } }, as: :json
+      assert_response :created, source
+    end
+
+    post "/api/folders/#{folders(:one).id}/items", params: { item: { name: "Torch", source: "ai" } }, as: :json
+    assert_response :unprocessable_entity
+    assert_equal ["isn't allowed"], response.parsed_body["source"]
+  end
+
+  test "an item needs a name, and nothing can be too long" do
+    folder_items = "/api/folders/#{folders(:one).id}/items"
+
+    post folder_items, params: { item: { name: "", source: "custom" } }, as: :json
+    assert_response :unprocessable_entity
+    assert response.parsed_body["name"].present?
+
+    post folder_items, params: { item: { name: "x" * 101, source: "custom" } }, as: :json
+    assert_response :unprocessable_entity
+
+    post folder_items, params: { item: { name: "Torch", description: "x" * 2001, source: "custom" } }, as: :json
+    assert_response :unprocessable_entity
+
+    patch "/api/items/#{items(:two).id}", params: { item: { item_type: "x" * 51 } }, as: :json
+    assert_response :unprocessable_entity
+  end
 end

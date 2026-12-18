@@ -35,4 +35,12 @@ class FoldersControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("Folder.count") { delete "/api/folders/#{rivals.id}" }
     assert_response :not_found
   end
+
+  test "folder names can't be longer than 50 characters" do
+    post "/api/folders", params: { folder: { name: "x" * 51 } }, as: :json
+    assert_response :unprocessable_entity
+
+    post "/api/folders", params: { folder: { name: "x" * 50 } }, as: :json
+    assert_response :created
+  end
 end

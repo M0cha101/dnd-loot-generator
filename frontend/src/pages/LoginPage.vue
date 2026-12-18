@@ -164,6 +164,7 @@ function errorsFrom(error: unknown): FormErrors {
     return { general: "Couldn't reach the server. Try again in a moment." }
   }
   if (error.status === 401) return { general: 'That email and password don’t match an account.' }
+  if (error.status === 429) return { general: 'Too many attempts. Wait a few minutes and try again.' }
 
   // Sign-up validation errors look like { email: ["has already been taken"], password: [...] }
   const data = (error.data ?? {}) as Record<string, string[]>

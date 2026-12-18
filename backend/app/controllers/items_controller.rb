@@ -8,6 +8,10 @@ before_action :set_folder, only: [:index, :create]
 
   def create
     @item = @folder.items.new(item_params)
+    unless allowed_sources.include?(@item.source)
+      return render json: { source: ["isn't allowed"] }, status: :unprocessable_entity
+    end
+
     if @item.save
       render json: @item, status: :created
     else
@@ -39,6 +43,14 @@ before_action :set_folder, only: [:index, :create]
 
   def item_params
     params.require(:item).permit(:name, :description, :item_type, :source) # the folder comes from the URL
+  end
+
+  # Where a saved item can say it came from: Browse saves "official", Generate saves "classic",
+  # Create saves "custom". "ai" only while AI generation is switched on.
+  def allowed_sources
+    sources = %w[official classic custom]
+    sources << "ai" if Rails.configuration.x.ai_enabled
+    sources
   end
 
   # Editing only changes what the person wrote; where it came from and which folder it's in stay put
