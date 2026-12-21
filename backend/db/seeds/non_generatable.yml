@@ -1,0 +1,30 @@
+# Items that show up in Browse but never get picked by the generator.
+# Names must match the library exactly (bin/rails db:seed warns about any that don't).
+# Re-run bin/rails db:seed after editing: items removed from this list become generatable again.
+- Acid
+- Alchemist's Fire
+- Antitoxin
+- Basic Poison
+- Block and Tackle
+- Burglar's Pack
+- Cantrip Spell Scroll
+- Climber's Kit
+- Crossbow Bolt Case
+- Diplomat's Pack
+- Dungeoneer's Pack
+- Entertainer's Pack
+- Explorer's Pack
+- Healer's Kit
+- Ink
+- Level 1 Spell Scroll
+- Oil
+- Paper
+- Parchment
+- Potion of Healing
+- Priest's Pack
+- Rations
+- Scholar's Pack
+- Signal Whistle
+- Tinderbox
+- Traveler's Clothes
+- Vial

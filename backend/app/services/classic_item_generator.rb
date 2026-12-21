@@ -8,7 +8,8 @@
 #
 # Each item's category is rolled using CATEGORY_WEIGHTS, then an item is picked from that
 # category, so the big categories (half the library is adventuring gear) don't crowd out the rest.
-# No item appears twice in one roll.
+# No item appears twice in one roll. Base items marked generatable: false (see
+# db/seeds/non_generatable.yml) are never picked.
 #
 # Themes, title words, quirks and histories are all taken least recently used first,
 # so a roll of 8 gets 8 different themes and repeats are rare.
@@ -50,7 +51,7 @@ class ClassicItemGenerator
   # Rolls a category for each item, then takes an unused item from it.
   # A category that runs out drops out of the rolls, so a small library still fills the count.
   def pick_base_items(count)
-    pools = BaseItem.all.group_by(&:category).transform_values { |items| items.shuffle(random: @random) }
+    pools = BaseItem.generatable.group_by(&:category).transform_values { |items| items.shuffle(random: @random) }
 
     picked = []
     count.times do

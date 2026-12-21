@@ -9,3 +9,10 @@ two:
   name: Chain Mail
   category: armor
   srd_index: chain-mail
+
+# In the library, but the generator must never pick it
+potion:
+  name: Potion of Healing
+  category: adventuring-gear
+  srd_index: potion-of-healing
+  generatable: false

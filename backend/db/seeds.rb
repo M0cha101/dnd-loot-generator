@@ -11,6 +11,15 @@
 BaseItemImporter.new.call
 puts "Seeded #{BaseItem.count} base items"
 
+# Library items the generator skips, from db/seeds/non_generatable.yml. The file is the source of
+# truth: listed items are turned off, and everything else is turned (back) on. Safe to re-run.
+non_generatable = YAML.load_file(Rails.root.join("db/seeds/non_generatable.yml"))
+unknown = non_generatable - BaseItem.where(name: non_generatable).pluck(:name)
+warn "non_generatable.yml names items that aren't in the library: #{unknown.join(', ')}" if unknown.any?
+BaseItem.where(name: non_generatable).update_all(generatable: false)
+BaseItem.where.not(name: non_generatable).update_all(generatable: true)
+puts "#{BaseItem.where(generatable: false).count} base items are left out of generation"
+
 # Themes for Classic generation, from db/seeds/themes.yml. Each theme brings its own
 # title words, quirks and histories. The YAML file is the source of truth: anything in it is
 # added, and anything no longer in it (a reworded quirk, a removed theme) is deleted.

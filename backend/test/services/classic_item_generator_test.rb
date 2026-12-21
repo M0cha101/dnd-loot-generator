@@ -69,7 +69,14 @@ class ClassicItemGeneratorTest < ActiveSupport::TestCase
   test "never picks the same base item twice in one roll" do
     items = ClassicItemGenerator.new.call(count: 10)
 
-    assert_equal 2, items.size # 2 base item fixtures
-    assert_equal BaseItem.pluck(:category).sort, items.map { |i| i[:item_type] }.sort
+    assert_equal 2, items.size # 2 generatable base item fixtures
+    assert_equal BaseItem.generatable.pluck(:category).sort, items.map { |i| i[:item_type] }.sort
+  end
+
+  test "never picks a base item marked not generatable" do
+    items = ClassicItemGenerator.new.call(count: 10)
+
+    assert items.none? { |i| i[:name].include?("Potion of Healing") }
+    assert items.none? { |i| i[:item_type] == "adventuring-gear" } # the potion is the only gear fixture
   end
 end
