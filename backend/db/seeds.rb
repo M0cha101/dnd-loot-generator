@@ -20,6 +20,19 @@ BaseItem.where(name: non_generatable).update_all(generatable: false)
 BaseItem.where.not(name: non_generatable).update_all(generatable: true)
 puts "#{BaseItem.where(generatable: false).count} base items are left out of generation"
 
+# Subcategories inside Adventuring Gear, from db/seeds/gear_subcategories.yml. Clears them all,
+# then sets the ones in the file, so a name moved or removed there is moved or cleared here too.
+# Safe to re-run.
+subcategories = YAML.load_file(Rails.root.join("db/seeds/gear_subcategories.yml"))
+BaseItem.update_all(subcategory: nil)
+subcategories.each do |subcategory, names|
+  unknown = names - BaseItem.where(name: names).pluck(:name)
+  warn "gear_subcategories.yml (#{subcategory}) names items that aren't in the library: #{unknown.join(', ')}" if unknown.any?
+  BaseItem.where(name: names).update_all(subcategory: subcategory)
+end
+puts "Set subcategories: " +
+     BaseItem.where.not(subcategory: nil).group(:subcategory).order(:subcategory).count.map { |name, n| "#{name} #{n}" }.join(", ")
+
 # Themes for Classic generation, from db/seeds/themes.yml. Each theme brings its own
 # title words, quirks and histories. The YAML file is the source of truth: anything in it is
 # added, and anything no longer in it (a reworded quirk, a removed theme) is deleted.
