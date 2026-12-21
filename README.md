@@ -2,6 +2,8 @@
 
 A loot tool for D&D Dungeon Masters. Generate one-of-a-kind items, browse the official equipment library, write your own, and keep the good ones in folders for session prep. Need something odd for the goblin's pocket? Roll up a *Weeping Lantern of Lost Hope* that feels cold even in sunlight, or a sword that hums a marching tune before a fight.
 
+**Try it: [loot-generator-app-750ed32a4613.herokuapp.com](https://loot-generator-app-750ed32a4613.herokuapp.com/)** (free; just create an account)
+
 > 🚧 Work in progress. This is a personal project for learning Ruby on Rails, Vue, and working with external APIs.
 
 <img src="docs/screenshots/generate.png" alt="The Generate page showing eight generated items, each with a category, a themed name, a quirk and a history" width="800">
@@ -9,11 +11,13 @@ A loot tool for D&D Dungeon Masters. Generate one-of-a-kind items, browse the of
 ## Features
 
 ### Accounts
+- The login page shows what the app does before you sign up: a short pitch, a video tour, and how it works in three steps.
 - Sign up with an email and password, or log in. The whole app sits behind the login.
+- Logins and sign-ups are rate limited, and a login ends after two weeks without use.
 - Each person has their own folders and saved items, and nobody else can see or change them.
 - The profile menu in the header shows who you're signed in as and holds **Send feedback**, a **Dark mode** switch, and **Log out**.
 
-<img src="docs/screenshots/login.png" alt="The login page, with Log in and Create account tabs" width="800">
+<img src="docs/screenshots/login.png" alt="The login page: a pitch, a video tour beside the login card, and three How it works steps" width="800">
 
 <img src="docs/screenshots/profile-menu.png" alt="The open profile menu: signed in as demo@example.com, Send feedback, a Dark mode switch, and Log out" width="420">
 
@@ -47,8 +51,9 @@ A loot tool for D&D Dungeon Masters. Generate one-of-a-kind items, browse the of
 ### Also
 - Light and dark mode, remembered between visits.
 
-<img src="docs/screenshots/generate-dark.png" alt="The Generate page in dark mode, before the first roll, with the empty chest" width="800">
 - A **Support me** link to Ko-fi in the header.
+
+<img src="docs/screenshots/generate-dark.png" alt="The Generate page in dark mode, before the first roll, with the empty chest" width="800">
 
 ## How generation works
 
@@ -91,12 +96,14 @@ Vue (browser)  →  Rails API  →  D&D 5e API   (seeding the base item library)
 - **Logging in** uses Rails' encrypted session cookie. It's `HttpOnly`, so page scripts can't read it, and every request after login sends it automatically.
 - Every folder and item lookup goes through the logged-in user (`current_user.folders`), so someone else's folder or item simply comes back as "not found".
 - **Generating and browsing** return items to the browser without saving anything. **Saving** copies an item into a folder.
+- **In production** it's one Heroku app: Rails answers `/api/...` and also serves the built Vue files for every other page, so the browser only ever talks to one site.
 
 ## Tech Stack
 
 - **Backend:** Ruby on Rails 7.2 (API mode), PostgreSQL, bcrypt
 - **Frontend:** Vue 3, TypeScript, Vite, Pinia, Vue Router, PrimeVue
 - **External API:** D&D 5e API
+- **Hosting:** Heroku (with Heroku Postgres), deployed by GitHub Actions
 
 ## Running it locally
 
@@ -118,6 +125,8 @@ npm run dev
 
 Open http://localhost:5173 and create an account.
 
+The frontend finds the backend through `VITE_API_URL`: `frontend/.env.development` points it at `http://localhost:3000/api`, and `frontend/.env.production` at `/api` (the same site that served the page).
+
 Running the tests:
 
 ```sh
@@ -125,11 +134,22 @@ cd backend && bin/rails test
 cd frontend && npm run type-check && npm run lint
 ```
 
+## Deployment
+
+Every push to `main` deploys to Heroku through [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
+
+1. Builds the Vue app into `backend/public`.
+2. Pushes only the `backend/` folder (with the built files) to Heroku.
+3. Heroku runs the database migrations (the `release` line in [`backend/Procfile`](backend/Procfile)), then restarts the app.
+
+It needs two GitHub repository secrets: `HEROKU_API_KEY`, and the PrimeVue license key. On Heroku, `RAILS_MASTER_KEY` is set as a config var, and `DATABASE_URL` comes from the Postgres add-on.
+
 ## Project Structure
 
 ```
 loot-generator/
-├── backend/                  # Rails API
+├── .github/workflows/        # deploy to Heroku on every push to main
+├── backend/                  # Rails API (in production, it serves the built Vue app too)
 │   ├── app/controllers/      # sessions, users, folders, items, base items, generate
 │   ├── app/services/         # loot generators, the 5e API importer
 │   └── db/seeds/themes.yml   # every theme's title words, quirks and histories
@@ -142,12 +162,12 @@ loot-generator/
 
 ## What's next
 
-- [ ] Deploy it so it's always one click away
-- [ ] Rate limits on login and sign-up
+- [x] Deploy it so it's always one click away
+- [x] Rate limits on login and sign-up
+- [x] A demo video on the login page
 - [ ] Password reset, and changing your email or password
 - [ ] Generation options (category, theme)
 - [ ] Add new themes, quirks and histories from inside the app
-- [ ] A demo video on the login page
 
 ## Goals
 
