@@ -1,4 +1,6 @@
-export const API_URL = 'http://localhost:3000/api'
+// Where the backend lives. Vite fills this in at build time from .env.development
+// (http://localhost:3000/api) or .env.production (/api, the same site that served the page).
+export const API_URL = import.meta.env.VITE_API_URL
 
 // A failed request, with the HTTP status and whatever JSON the backend sent back
 // (e.g. { email: ["has already been taken"] } or { error: "Invalid email or password" })
