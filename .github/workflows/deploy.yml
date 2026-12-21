@@ -22,7 +22,7 @@ jobs:
       - name: Build frontend
         working-directory: frontend
         env:
-          VITE_PRIMEUI_LICENSE_KEY: ${{ secrets.VITE_PRIMEUI_LICENSE_KEY }}
+          VITE_PRIMEVUE_LICENSE_KEY: ${{ secrets.VITE_PRIMEUI_LICENSE_KEY }}
         run: |
           npm ci
           npm run build
