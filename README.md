@@ -160,15 +160,6 @@ loot-generator/
     └── src/config.ts         # Ko-fi and feedback links
 ```
 
-## What's next
-
-- [x] Deploy it so it's always one click away
-- [x] Rate limits on login and sign-up
-- [x] A demo video on the login page
-- [ ] Password reset, and changing your email or password
-- [ ] Generation options (category, theme)
-- [ ] Add new themes, quirks and histories from inside the app
-
 ## Goals
 
 - Practice calling external APIs, starting with the 5e API
