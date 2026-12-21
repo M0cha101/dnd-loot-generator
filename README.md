@@ -4,8 +4,6 @@ A loot tool for D&D Dungeon Masters. Generate one-of-a-kind items, browse the of
 
 **Try it: [loot-generator-app-750ed32a4613.herokuapp.com](https://loot-generator-app-750ed32a4613.herokuapp.com/)** (free; just create an account)
 
-> 🚧 Work in progress. This is a personal project for learning Ruby on Rails, Vue, and working with external APIs.
-
 <img src="docs/screenshots/generate.png" alt="The Generate page showing eight generated items, each with a category, a themed name, a quirk and a history" width="800">
 
 ## Features
