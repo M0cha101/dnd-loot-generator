@@ -6,12 +6,15 @@
 # Both are optional: with neither, the item keeps its plain name. Keep prefixes to describing words:
 # possessives like "Gambler's" read oddly before names like "Tinker's Tools".
 #
-# effects are grouped by what they apply to. An item can get an effect from its category's key,
-# from its gear subcategory, or from "any":
-#   any                                   every item
-#   weapon, armor, tool, gear             one category (gear = Adventuring Gear)
-#   light, container, focus, clothing,    one gear subcategory (see gear_subcategories.yml)
-#   climbing, trap, camping, utility
+# effects are grouped by what they apply to. An item can get an effect from "any", from its
+# category's key, or from its subcategory's key. The subcategory keys come from subcategories.yml
+# (add one there and it works here too):
+#   any      every item
+#   weapon   reach, thrown, heavy, ranged, blade, blunt
+#   armor    light_armor, medium_armor, heavy_armor, shield
+#   tool     artisan, instrument, game, kit
+#   gear     light, container, focus, clothing, climbing, trap, camping, utility   (Adventuring Gear)
+# e.g. a Torch can get any, gear or light effects; a Longsword any, weapon or blade.
 # Any other key stops db:seed with an error. A theme with no matching effect is skipped for that
 # item, and an item no theme has an effect for is left out of rolls. One sentence per effect;
 # the ending period is optional. Quote any line with a colon in it.

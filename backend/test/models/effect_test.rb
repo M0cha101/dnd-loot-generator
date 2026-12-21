@@ -40,6 +40,7 @@ class EffectTest < ActiveSupport::TestCase
 
   test "applies_to must be one of the allowed keys" do
     assert Effect.new(theme: themes(:fire), applies_to: "light", text: "Glows").valid?
+    assert Effect.new(theme: themes(:fire), applies_to: "reach", text: "Glows").valid? # from subcategories.yml
     assert_not Effect.new(theme: themes(:fire), applies_to: "weapons", text: "Glows").valid? # category name, not key
     assert_not Effect.new(theme: themes(:fire), text: "Glows").valid?
   end

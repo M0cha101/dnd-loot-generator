@@ -5,13 +5,14 @@
 class Effect < ApplicationRecord
   include LeastRecentlyUsed
 
-  # A gear subcategory, as set from db/seeds/gear_subcategories.yml
-  GEAR_SUBCATEGORIES = %w[light container focus clothing climbing trap camping utility].freeze
-  # Everything applies_to can be: any item, a category key (see BaseItem::CATEGORY_KEYS) or a gear subcategory
-  APPLIES_TO = [ "any", *BaseItem::CATEGORY_KEYS.values, *GEAR_SUBCATEGORIES ].freeze
-
   belongs_to :theme
 
   validates :text, presence: true
-  validates :applies_to, inclusion: { in: APPLIES_TO }
+  validates :applies_to, inclusion: { in: ->(_effect) { applies_to_values } }
+
+  # Everything applies_to can be: any item, a category key (weapon, armor, tool, gear), or any
+  # subcategory key from db/seeds/subcategories.yml
+  def self.applies_to_values
+    [ "any", *BaseItem::CATEGORY_KEYS.values, *Subcategories.keys ]
+  end
 end

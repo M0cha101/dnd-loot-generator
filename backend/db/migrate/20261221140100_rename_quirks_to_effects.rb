@@ -1,6 +1,6 @@
 # Quirks become effects: what a generated item does. A rename (not drop and recreate) keeps the
 # rows, ids, index and foreign key. applies_to says which items an effect fits: "any", a category
-# key (weapon, armor, tool, gear) or a gear subcategory (light, container...). See Effect::APPLIES_TO.
+# key (weapon, armor, tool, gear) or a subcategory key (reach, light...). See Effect.applies_to_values.
 class RenameQuirksToEffects < ActiveRecord::Migration[7.2]
   def change
     rename_table :quirks, :effects

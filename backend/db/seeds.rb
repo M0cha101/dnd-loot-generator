@@ -20,18 +20,37 @@ BaseItem.where(name: non_generatable).update_all(generatable: false)
 BaseItem.where.not(name: non_generatable).update_all(generatable: true)
 puts "#{BaseItem.where(generatable: false).count} base items are left out of generation"
 
-# Subcategories inside Adventuring Gear, from db/seeds/gear_subcategories.yml. Clears them all,
-# then sets the ones in the file, so a name moved or removed there is moved or cleared here too.
-# Safe to re-run.
-subcategories = YAML.load_file(Rails.root.join("db/seeds/gear_subcategories.yml"))
-BaseItem.update_all(subcategory: nil)
-subcategories.each do |subcategory, names|
-  unknown = names - BaseItem.where(name: names).pluck(:name)
-  warn "gear_subcategories.yml (#{subcategory}) names items that aren't in the library: #{unknown.join(', ')}" if unknown.any?
-  BaseItem.where(name: names).update_all(subcategory: subcategory)
+# Subcategories for every category, from db/seeds/subcategories.yml. Everything is checked first,
+# so a mistake can't half-apply the file. Then every subcategory is cleared and the file's are set,
+# so a name moved or removed there is moved or cleared here too. Safe to re-run.
+subcategories = Subcategories.all
+Subcategories.check!(subcategories)
+
+categories_by_key = BaseItem::CATEGORY_KEYS.invert # "weapon" => "weapons"
+subcategories.each do |category_key, groups|
+  groups.each do |subcategory, names|
+    misplaced = BaseItem.where(name: names).where.not(category: categories_by_key[category_key]).pluck(:name, :category)
+    next if misplaced.empty?
+
+    raise "subcategories.yml: listed under #{category_key} (#{subcategory}), but they're not: " +
+          misplaced.map { |name, category| "#{name} (#{category})" }.join(", ")
+  end
 end
-puts "Set subcategories: " +
-     BaseItem.where.not(subcategory: nil).group(:subcategory).order(:subcategory).count.map { |name, n| "#{name} #{n}" }.join(", ")
+
+BaseItem.update_all(subcategory: nil)
+subcategories.each do |category_key, groups|
+  groups.each do |subcategory, names|
+    unknown = names - BaseItem.where(name: names).pluck(:name)
+    warn "subcategories.yml (#{category_key} #{subcategory}) names items that aren't in the library: #{unknown.join(', ')}" if unknown.any?
+    BaseItem.where(name: names).update_all(subcategory: subcategory)
+  end
+end
+
+BaseItem.where.not(subcategory: nil).group(:category, :subcategory).count
+        .group_by { |(category, _), _| category }.sort.each do |category, counts|
+  puts "Subcategories for #{category}: " + counts.map { |(_, subcategory), n| "#{subcategory} #{n}" }.sort.join(", ")
+end
+puts "#{BaseItem.where(subcategory: nil).count} base items have no subcategory"
 
 # Themes for Classic generation, from db/seeds/themes.yml. Each theme brings its own
 # title words and effects, grouped by what they apply to. The YAML file is the source of truth:
@@ -44,11 +63,11 @@ themes.each do |name, parts|
   effects = parts["effects"] || {}
   raise "themes.yml: #{name}'s effects must be grouped by applies_to (e.g. any: [...])" unless effects.is_a?(Hash)
 
-  unknown = effects.keys - Effect::APPLIES_TO
+  unknown = effects.keys - Effect.applies_to_values
   next if unknown.empty?
 
   raise "themes.yml: #{name} has unknown effects key(s): #{unknown.join(', ')}. " \
-        "Allowed: #{Effect::APPLIES_TO.join(', ')}"
+        "Allowed: #{Effect.applies_to_values.join(', ')} (subcategory keys come from subcategories.yml)"
 end
 
 # Makes `scope` hold exactly `texts`: deletes rows that aren't listed, adds ones that are missing

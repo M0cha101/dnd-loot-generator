@@ -1,0 +1,41 @@
+# Subcategories for every item category: category key -> subcategory -> item names.
+# Category keys are weapon, armor, tool and gear (Adventuring Gear).
+#
+# Every subcategory key is also an applies_to key for effects in themes.yml, so keys must be
+# unique across ALL categories (that's why armor uses light_armor, and gear keeps "light" for
+# light sources). Adding a subcategory here makes it a valid effects key there.
+#
+# Names must match the library exactly (bin/rails db:seed warns about any that don't); quote any
+# name with a comma in it. db:seed stops with an error if an item is listed under the wrong
+# category or a key is used twice. The file is the source of truth: re-running db:seed clears
+# every subcategory, then sets these. Items not listed here have no subcategory.
+
+weapon:
+  reach: [Glaive, Halberd, Lance, Pike, Whip]
+  thrown: [Dagger, Dart, Handaxe, Javelin, Light Hammer, Spear, Trident]
+  heavy: [Greataxe, Greatclub, Greatsword, Maul]
+  ranged: [Blowgun, Hand Crossbow, Heavy Crossbow, Light Crossbow, Longbow, Musket, Pistol, Shortbow, Sling]
+  blade: [Battleaxe, Longsword, Rapier, Scimitar, Shortsword, Sickle]
+  blunt: [Club, Flail, Mace, Morningstar, Quarterstaff, Warhammer, War Pick]
+
+armor:
+  light_armor: [Padded Armor, Leather Armor, Studded Leather Armor]
+  medium_armor: [Hide Armor, Chain Shirt, Scale Mail, Breastplate, Half Plate Armor]
+  heavy_armor: [Ring Mail, Chain Mail, Splint Armor, Plate Armor]
+  shield: [Shield]
+
+tool:
+  artisan: [Alchemist's Supplies, Brewer's Supplies, Calligrapher's Supplies, Carpenter's Tools, Cartographer's Tools, Cobbler's Tools, Cook's Utensils, Glassblower's Tools, Jeweler's Tools, Leatherworker's Tools, Mason's Tools, Painter's Supplies, Potter's Tools, Smith's Tools, Tinker's Tools, Weaver's Tools, Woodcarver's Tools]
+  instrument: [Bagpipes, Drum, Dulcimer, Flute, Horn, Lute, Lyre, Pan flute, Shawm, Viol]
+  game: [Dice, Dragonchess, Playing Cards, Three-Dragon Ante]
+  kit: [Disguise Kit, Herbalism Kit, Navigator's Tools, Poisoner's Kit, Thieves' Tools]
+
+gear:
+  light: [Candle, Lamp, Bullseye Lantern, Hooded Lantern, Torch]
+  container: [Backpack, Barrel, Basket, Glass Bottle, Bucket, Map or Scroll Case, Chest, Flask, Jug, Iron Pot, Pouch, Quiver, Sack, Waterskin]
+  focus: [Amulet, Component Pouch, Crystal, Emblem, Orb, Reliquary, Rod, Sprig of Mistletoe, Staff, Wand, Yew Wand]
+  clothing: [Fine Clothes, Costume, Robe]
+  climbing: [Chain, Grappling Hook, Ladder, Pole, Rope, Iron Spikes, String]
+  trap: [Ball Bearings, Caltrops, Hunting Trap, Lock, Manacles, Net]
+  camping: [Bedroll, Blanket, Tent]
+  utility: [Bell, Book, Crowbar, Ink Pen, Magnifying Glass, Map, Mirror, Portable Ram, Shovel, Spyglass]

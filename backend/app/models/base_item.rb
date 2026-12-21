@@ -1,5 +1,5 @@
 class BaseItem < ApplicationRecord
-  # Library category -> the key effects use for it in applies_to (see Effect::APPLIES_TO)
+  # Library category -> the key effects use for it in applies_to (see Effect.applies_to_values)
   CATEGORY_KEYS = {
     "weapons" => "weapon",
     "armor" => "armor",
