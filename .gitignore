@@ -3,6 +3,14 @@
 
 # Ignore my personal notes
 Notes.md
+
+# Env files (secrets stay out; the production frontend config is safe to commit)
 .env
 .env.*
 !.env.example
+!frontend/.env.production
+
+# Built frontend (GitHub Actions builds these on every deploy)
+backend/public/index.html
+backend/public/assets/
+frontend/dist/

@@ -15,4 +15,7 @@ Rails.application.routes.draw do
     end
     resources :items, only: [:update, :destroy] # edit and delete a saved item by its own id
   end
+
+  get "*path", to: "frontend#index",
+      constraints: ->(req) { !req.path.start_with?("/api") && req.format.html? }
 end
