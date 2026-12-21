@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_21_130000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_21_140100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -24,6 +24,17 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_21_130000) do
     t.string "subcategory"
   end
 
+  create_table "effects", force: :cascade do |t|
+    t.string "text", null: false
+    t.datetime "last_used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "theme_id"
+    t.string "applies_to", null: false
+    t.index ["theme_id", "applies_to"], name: "index_effects_on_theme_id_and_applies_to"
+    t.index ["theme_id"], name: "index_effects_on_theme_id"
+  end
+
   create_table "folders", force: :cascade do |t|
     t.string "name", null: false
     t.integer "position"
@@ -32,15 +43,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_21_130000) do
     t.bigint "user_id", null: false
     t.index ["user_id", "name"], name: "index_folders_on_user_id_and_name", unique: true
     t.index ["user_id"], name: "index_folders_on_user_id"
-  end
-
-  create_table "histories", force: :cascade do |t|
-    t.string "text", null: false
-    t.datetime "last_used_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.bigint "theme_id"
-    t.index ["theme_id"], name: "index_histories_on_theme_id"
   end
 
   create_table "items", force: :cascade do |t|
@@ -52,15 +54,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_21_130000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["folder_id"], name: "index_items_on_folder_id"
-  end
-
-  create_table "quirks", force: :cascade do |t|
-    t.string "text", null: false
-    t.datetime "last_used_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.bigint "theme_id"
-    t.index ["theme_id"], name: "index_quirks_on_theme_id"
   end
 
   create_table "themes", force: :cascade do |t|
@@ -90,9 +83,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_21_130000) do
     t.index ["email"], name: "index_users_on_email", unique: true
   end
 
+  add_foreign_key "effects", "themes"
   add_foreign_key "folders", "users"
-  add_foreign_key "histories", "themes"
   add_foreign_key "items", "folders"
-  add_foreign_key "quirks", "themes"
   add_foreign_key "title_parts", "themes"
 end

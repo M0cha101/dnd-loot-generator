@@ -16,6 +16,15 @@ class GenerateControllerTest < ActionDispatch::IntegrationTest
     assert_equal "classic", body["items"].first["source"]
   end
 
+  test "says there's no loot to roll when no theme has effects" do
+    Effect.delete_all
+
+    post "/api/generate"
+
+    assert_response :service_unavailable
+    assert_equal ClassicItemGenerator::NoEffectsError.new.message, response.parsed_body["error"]
+  end
+
   test "ai mode makes classic loot while AI is switched off" do
     AiItemGenerator.stub(:new, -> { raise "the AI should not be called" }) do
       post "/api/generate", params: { mode: "ai" }, as: :json

@@ -1,0 +1,4 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+# No title words, so its items keep their plain names unless a test adds some
+fire:
+  name: Fire

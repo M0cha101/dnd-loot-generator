@@ -1,14 +1,20 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-# One row for each case the least-recently-used picking cares about.
+# One row for each case the least-recently-used picking cares about. All fit any item.
 
 never_used:
+  theme: fire
+  applies_to: any
   text: Never used
   last_used_at:
 
 used_long_ago:
+  theme: fire
+  applies_to: any
   text: Used three days ago
   last_used_at: <%= 3.days.ago.to_fs(:db) %>
 
 used_recently:
+  theme: fire
+  applies_to: any
   text: Used an hour ago
   last_used_at: <%= 1.hour.ago.to_fs(:db) %>

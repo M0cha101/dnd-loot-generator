@@ -1,5 +1,5 @@
-# Turns a quirk and a history into one card description.
-# Shared by ClassicItemGenerator and AiItemGenerator so both kinds of item read the same.
+# Turns one or more short phrases into a card description: each becomes a sentence.
+# Classic items pass their effect; AiItemGenerator passes a quirk and a history.
 #
 #   ItemDescription.build("smells like dirt", "Spent a century at the bottom of a lake")
 #   # => "Smells like dirt. Spent a century at the bottom of a lake."

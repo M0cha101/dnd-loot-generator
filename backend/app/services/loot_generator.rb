@@ -25,6 +25,8 @@ class LootGenerator
     return classic unless @ai_enabled && mode.to_s == "ai"
 
     { mode: "ai", items: ai.call, notice: nil }
+  rescue ClassicItemGenerator::NoEffectsError
+    raise # nothing to roll at all: not an AI failure, so let the controller report it
   rescue StandardError => e # GeminiClient errors, plus network errors like timeouts
     status = " (HTTP #{e.status})" if e.respond_to?(:status) && e.status
     Rails.logger.warn("[LootGenerator] AI failed, falling back to Classic: #{e.class}#{status}: #{e.message}")

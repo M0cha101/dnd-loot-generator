@@ -1,61 +1,74 @@
 require "test_helper"
 
 class ClassicItemGeneratorTest < ActiveSupport::TestCase
-  test "combines a base item, quirk and history into a classic item" do
+  test "combines a base item and a theme's effect into a classic item" do
     item = ClassicItemGenerator.new.call(count: 1).first
 
+    # The Fire fixture has no title words, so the item keeps its plain name
     assert_includes BaseItem.pluck(:name), item[:name]
     assert_equal BaseItem.find_by(name: item[:name]).category, item[:item_type]
     assert_equal "classic", item[:source]
-    # The least recently used quirk and history (the never-used fixtures)
-    assert_equal "Never used. Never used.", item[:description]
+    assert_equal "Never used.", item[:description] # the least recently used effect
   end
 
   test "makes one item per base item, up to the count asked for" do
     assert_equal 1, ClassicItemGenerator.new.call(count: 1).size
-    assert_equal 2, ClassicItemGenerator.new.call(count: 6).size # only 2 base item fixtures
+    assert_equal 2, ClassicItemGenerator.new.call(count: 6).size # only 2 generatable base item fixtures
   end
 
-  test "marks the quirks and histories it used" do
+  test "marks the effect it used" do
     ClassicItemGenerator.new.call(count: 1)
 
-    assert_in_delta Time.current, quirks(:never_used).reload.last_used_at, 5.seconds
-    assert_in_delta Time.current, histories(:never_used).reload.last_used_at, 5.seconds
+    assert_in_delta Time.current, effects(:never_used).reload.last_used_at, 5.seconds
   end
 
-  test "still works without any quirks or histories" do
-    Quirk.delete_all
-    History.delete_all
-
-    item = ClassicItemGenerator.new.call(count: 1).first
-    assert_nil item[:description]
-  end
-
-  test "with themes, the title, quirk and history all come from one theme" do
-    fire = Theme.create!(name: "Fire")
-    fire.title_parts.create!(kind: "prefix", text: "Scorched")
-    fire.title_parts.create!(kind: "suffix", text: "of Embers")
-    fire.quirks.create!(text: "Always slightly warm")
-    fire.histories.create!(text: "Spent decades over a tavern fireplace")
+  test "adds the theme's title words" do
+    themes(:fire).title_parts.create!(kind: "prefix", text: "Scorched")
+    themes(:fire).title_parts.create!(kind: "suffix", text: "of Embers")
 
     item = ClassicItemGenerator.new.call(count: 1).first
 
     base_name = BaseItem.pluck(:name).find { |name| item[:name].include?(name) }
     assert base_name, "title should contain a base item's name"
     assert_includes [ "Scorched #{base_name}", "#{base_name} of Embers", "Scorched #{base_name} of Embers" ], item[:name]
-    assert_equal "Always slightly warm. Spent decades over a tavern fireplace.", item[:description]
+  end
+
+  test "only gives an item effects that apply to it, and leaves out items nothing fits" do
+    Effect.delete_all
+    themes(:fire).effects.create!(applies_to: "weapon", text: "Cuts through rope like butter")
+
+    items = ClassicItemGenerator.new.call(count: 10)
+
+    assert_equal [ "weapons" ], items.map { |i| i[:item_type] } # the chain mail has no armor effect
+    assert_equal "Cuts through rope like butter.", items.first[:description]
+  end
+
+  test "skips themes with no matching effect" do
+    hollow = Theme.create!(name: "Hollow") # title words, but no effects
+    hollow.title_parts.create!(kind: "prefix", text: "Hollow")
+
+    5.times do
+      items = ClassicItemGenerator.new.call(count: 2)
+      assert items.none? { |i| i[:name].start_with?("Hollow") }
+    end
   end
 
   test "gives each item a different theme when there are enough" do
+    Effect.delete_all
     %w[Fire Frost].each do |name|
-      theme = Theme.create!(name: name)
-      theme.title_parts.create!(kind: "prefix", text: name == "Fire" ? "Scorched" : "Icebound")
-      theme.quirks.create!(text: "#{name} quirk")
+      theme = Theme.find_or_create_by!(name: name)
+      theme.effects.create!(applies_to: "any", text: "#{name} effect")
     end
 
     items = ClassicItemGenerator.new.call(count: 2) # 2 base item fixtures
 
-    assert_equal [ "Fire quirk.", "Frost quirk." ], items.map { |i| i[:description] }.sort
+    assert_equal [ "Fire effect.", "Frost effect." ], items.map { |i| i[:description] }.sort
+  end
+
+  test "raises NoEffectsError when no theme has any effects" do
+    Effect.delete_all
+
+    assert_raises(ClassicItemGenerator::NoEffectsError) { ClassicItemGenerator.new.call }
   end
 
   test "rolls categories by their weights" do

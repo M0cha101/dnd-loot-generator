@@ -4,7 +4,7 @@ A loot tool for D&D Dungeon Masters. Generate one-of-a-kind items, browse the of
 
 **Try it: [loot-generator-app-750ed32a4613.herokuapp.com](https://loot-generator-app-750ed32a4613.herokuapp.com/)** (free; just create an account)
 
-<img src="docs/screenshots/generate.png" alt="The Generate page showing eight generated items, each with a category, a themed name, a quirk and a history" width="800">
+<img src="docs/screenshots/generate.png" alt="The Generate page showing eight generated items, each with a category, a themed name and an effect" width="800">
 
 ## Features
 
@@ -21,9 +21,8 @@ A loot tool for D&D Dungeon Masters. Generate one-of-a-kind items, browse the of
 
 ### Generate
 - One click rolls **eight new items** at once.
-- Each item is a real piece of gear from the SRD with a **theme** on top: the theme supplies the title words, a quirk, and a short history, so everything on one item fits together.
-
-  > **Weeping Lantern of Lost Hope**: *Feels cold even in sunlight. Was left on a grave every winter for forty years.*
+- Each item is a real piece of gear from the SRD with a **theme** on top: the theme supplies the title words and one **effect** (what the item does), so everything on one item fits together.
+- Effects are written for the kind of item they go on, so a torch gets a torch's effect and a sword gets a weapon's.
 
 - Nothing is saved until you pick a folder. The last roll stays on the page while you look around the rest of the app.
 
@@ -60,13 +59,14 @@ Every generated item is built from whole, hand-written sentences, not stitched-t
 | Piece | Source | Example |
 |---|---|---|
 | **Base item** | Real SRD item, imported from the [D&D 5e API](https://5e-bits.github.io/docs/) | Lantern |
-| **Title words** | Hand-written, from the item's theme | *Weeping* … *of Lost Hope* |
-| **Quirk** | Hand-written, from the item's theme | Feels cold even in sunlight. |
-| **History** | Hand-written, from the item's theme | Was left on a grave every winter for forty years. |
+| **Title words** | Hand-written, from the item's theme (optional) | *Smouldering* … *of Embers* |
+| **Effect** | Hand-written, from the item's theme, for that kind of item | What the item does, in one sentence |
 
-- **Themes** (Silly, Mournful, Fire, and more) live in [`backend/db/seeds/themes.yml`](backend/db/seeds/themes.yml). Add or edit one there and re-run `bin/rails db:seed`.
+- **Themes** (Fire, Frost, Time, Luck, and more) live in [`backend/db/seeds/themes.yml`](backend/db/seeds/themes.yml). Add or edit one there and re-run `bin/rails db:seed`.
 - **Categories are weighted** so the big ones don't crowd out the rest (half the library is adventuring gear).
-- **Least recently used first:** themes, title words, quirks and histories that were used recently go to the back of the line, so repeats are rare.
+- **Effects fit the item:** each effect says what it applies to: any item, a category (weapon, armor, tool, gear), or a kind of gear (light, container, focus, clothing, climbing, trap, camping, utility). Gear kinds are set in [`backend/db/seeds/gear_subcategories.yml`](backend/db/seeds/gear_subcategories.yml).
+- **Some items are never rolled** (packs, potions, scrolls, plain supplies). They're listed in [`backend/db/seeds/non_generatable.yml`](backend/db/seeds/non_generatable.yml) and still show up in Browse.
+- **Least recently used first:** themes, title words and effects that were used recently go to the back of the line, so repeats are rare.
 
 ## Data Model
 
@@ -75,11 +75,10 @@ Every generated item is built from whole, hand-written sentences, not stitched-t
 | `users` | Accounts | `email` (unique), `password_digest` (bcrypt hash) |
 | `folders` | A user's folders | `user_id`, `name` (unique per user), `position` |
 | `items` | Saved loot | `folder_id`, `name`, `description`, `item_type`, `source` (`official`, `classic`, `custom`) |
-| `base_items` | The SRD equipment library, used by Browse and Generate | `name`, `category`, `srd_index` |
+| `base_items` | The SRD equipment library, used by Browse and Generate | `name`, `category`, `subcategory`, `generatable`, `srd_index` |
 | `themes` | Moods for generated items | `name`, `last_used_at` |
 | `title_parts` | A theme's title words | `theme_id`, `kind` (`prefix` or `suffix`), `text`, `last_used_at` |
-| `quirks` | A theme's quirks | `theme_id`, `text`, `last_used_at` |
-| `histories` | A theme's backstories | `theme_id`, `text`, `last_used_at` |
+| `effects` | What a theme's items can do | `theme_id`, `applies_to`, `text`, `last_used_at` |
 
 Saving makes a copy of an item, so it can be edited freely without affecting anything else. Generated items are stored with the source `classic` and shown as **Generated**.
 
@@ -150,7 +149,7 @@ loot-generator/
 ├── backend/                  # Rails API (in production, it serves the built Vue app too)
 │   ├── app/controllers/      # sessions, users, folders, items, base items, generate
 │   ├── app/services/         # loot generators, the 5e API importer
-│   └── db/seeds/themes.yml   # every theme's title words, quirks and histories
+│   └── db/seeds/themes.yml   # every theme's title words and effects
 └── frontend/                 # Vue app
     ├── src/pages/            # Login, Generate, Browse, Create, Saved
     ├── src/stores/           # Pinia stores (auth, folders, generate, library)

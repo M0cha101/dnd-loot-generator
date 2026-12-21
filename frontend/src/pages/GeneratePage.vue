@@ -106,6 +106,7 @@ import { storeToRefs } from 'pinia'
 import { useToast } from 'primevue/usetoast'
 import type { GenerateMode } from '@/types/generate'
 import { AI_ENABLED } from '@/config'
+import { ApiError } from '@/services/api'
 
 // *********** Load Stores ***************
 import { useGenerateStore } from '@/stores/generateStore'
@@ -141,7 +142,7 @@ const ghostCards = [
 const modeDescription = computed(() =>
   mode.value === 'ai'
     ? 'Live AI invents brand new items, each with its own quirk and history.'
-    : 'Each item is a piece of gear with its own quirk and history.',
+    : 'Each item is a piece of gear with its own effect.',
 )
 
 // *********** Methods *******************
@@ -152,11 +153,18 @@ async function generate() {
     toast.add({
       severity: 'error',
       summary: 'Generate failed',
-      detail: 'Could not generate loot.',
+      detail: serverMessage(error) ?? 'Could not generate loot.',
       life: 3000,
     })
     console.error(error)
   }
+}
+
+// The backend's own explanation, when it sent one (like "There's no loot to roll yet...")
+function serverMessage(error: unknown): string | undefined {
+  if (!(error instanceof ApiError)) return undefined
+  const data = error.data as { error?: unknown } | null
+  return typeof data?.error === 'string' ? data.error : undefined
 }
 </script>
 

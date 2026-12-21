@@ -1,21 +1,30 @@
 # Classic (non-AI) loot: a random base item, given a theme. The theme supplies the
-# title words, quirk and history, so they all match:
+# title words and one effect (what the item does), so they match:
 #
 #   ClassicItemGenerator.new.call(count: 8)
-#   # => [{ name: "Weeping Lantern of Lost Hope", item_type: "adventuring-gear",
-#   #       description: "Feels cold even in sunlight. Was left on a grave every winter for forty years.",
-#   #       source: "classic" }, ...]
+#   # => [{ name: "Smouldering Torch of Embers", item_type: "adventuring-gear",
+#   #       description: "Its flame can't be put out by water.", source: "classic" }, ...]
 #
 # Each item's category is rolled using CATEGORY_WEIGHTS, then an item is picked from that
 # category, so the big categories (half the library is adventuring gear) don't crowd out the rest.
 # No item appears twice in one roll. Base items marked generatable: false (see
 # db/seeds/non_generatable.yml) are never picked.
 #
-# Themes, title words, quirks and histories are all taken least recently used first,
-# so a roll of 8 gets 8 different themes and repeats are rare.
-# With no themes in the database, items keep their plain names and take any quirk and history.
+# An effect only goes on items it fits: its applies_to must be one of the item's
+# BaseItem#effect_keys (its category key, its subcategory, or "any"). Items no effect fits
+# are left out of the roll, and if nothing fits at all, call raises NoEffectsError.
+#
+# Themes, title words and effects are all taken least recently used first,
+# so a roll of 8 gets 8 different themes (when there are enough) and repeats are rare.
 class ClassicItemGenerator
   DEFAULT_COUNT = 8
+
+  # Raised when no generatable item has a matching effect, e.g. while themes.yml has no effects yet
+  class NoEffectsError < StandardError
+    def initialize(msg = "There's no loot to roll yet: no theme has any effects. Try again soon!")
+      super
+    end
+  end
 
   # How often each category comes up, out of the total (here 100, so these are percentages).
   # Raise one to see more of it. Library categories not listed here get DEFAULT_CATEGORY_WEIGHT.
@@ -35,14 +44,13 @@ class ClassicItemGenerator
 
   def call(count: DEFAULT_COUNT)
     base_items = pick_base_items(count)
-    return [] if base_items.empty?
+    raise NoEffectsError if base_items.empty?
 
-    themes = Theme.take_least_recently_used(base_items.size)
-    return untitled_items(base_items) if themes.empty?
-
-    base_items.each_with_index.map do |base_item, i|
-      # If there are fewer themes than items, reuse them in order
-      themed_item(base_item, themes[i % themes.size])
+    used_theme_ids = []
+    base_items.map do |base_item|
+      theme = pick_theme(base_item.effect_keys, used_theme_ids)
+      used_theme_ids << theme.id
+      themed_item(base_item, theme)
     end
   end
 
@@ -50,8 +58,9 @@ class ClassicItemGenerator
 
   # Rolls a category for each item, then takes an unused item from it.
   # A category that runs out drops out of the rolls, so a small library still fills the count.
+  # Only items that some theme has an effect for are in the running.
   def pick_base_items(count)
-    pools = BaseItem.generatable.group_by(&:category).transform_values { |items| items.shuffle(random: @random) }
+    pools = items_with_effects.group_by(&:category).transform_values { |items| items.shuffle(random: @random) }
 
     picked = []
     count.times do
@@ -78,35 +87,31 @@ class ClassicItemGenerator
     end
   end
 
+  # Generatable items that at least one theme's effect fits
+  def items_with_effects
+    keys = Effect.distinct.pluck(:applies_to)
+    BaseItem.generatable.select { |base_item| base_item.effect_keys.intersect?(keys) }
+  end
+
+  # The least recently used theme with an effect for these keys, preferring one this roll
+  # hasn't used yet. Every picked item has one, because pick_base_items checked.
+  def pick_theme(keys, used_theme_ids)
+    themes = Theme.with_effects_for(keys)
+    themes.where.not(id: used_theme_ids).take_least_recently_used.first ||
+      themes.take_least_recently_used.first
+  end
+
+  # Title words are optional: with none, the item keeps its plain name
   def themed_item(base_item, theme)
     prefix = theme.prefixes.take_least_recently_used.first
     suffix = theme.suffixes.take_least_recently_used.first
-    quirk = theme.quirks.take_least_recently_used.first
-    history = theme.histories.take_least_recently_used.first
+    effect = theme.effects.where(applies_to: base_item.effect_keys).take_least_recently_used.first
 
     {
       name: ItemTitle.build(base_item.name, prefix: prefix&.text, suffix: suffix&.text),
       item_type: base_item.category,
-      description: ItemDescription.build(quirk&.text, history&.text),
+      description: ItemDescription.build(effect.text),
       source: "classic"
     }
-  end
-
-  # The pre-themes behavior: plain names, with any quirk and history
-  def untitled_items(base_items)
-    quirks = Quirk.take_least_recently_used(base_items.size)
-    histories = History.take_least_recently_used(base_items.size)
-
-    base_items.each_with_index.map do |base_item, i|
-      quirk = quirks[i % quirks.size] if quirks.any?
-      history = histories[i % histories.size] if histories.any?
-
-      {
-        name: base_item.name,
-        item_type: base_item.category,
-        description: ItemDescription.build(quirk&.text, history&.text),
-        source: "classic"
-      }
-    end
   end
 end

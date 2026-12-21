@@ -34,10 +34,22 @@ puts "Set subcategories: " +
      BaseItem.where.not(subcategory: nil).group(:subcategory).order(:subcategory).count.map { |name, n| "#{name} #{n}" }.join(", ")
 
 # Themes for Classic generation, from db/seeds/themes.yml. Each theme brings its own
-# title words, quirks and histories. The YAML file is the source of truth: anything in it is
-# added, and anything no longer in it (a reworded quirk, a removed theme) is deleted.
-# Safe to re-run.
+# title words and effects, grouped by what they apply to. The YAML file is the source of truth:
+# anything in it is added, and anything no longer in it (a reworded effect, a removed theme) is
+# deleted. Safe to re-run.
 themes = YAML.load_file(Rails.root.join("db/seeds/themes.yml"))
+
+# Check every theme's effects keys before changing anything, so a typo can't half-apply the file
+themes.each do |name, parts|
+  effects = parts["effects"] || {}
+  raise "themes.yml: #{name}'s effects must be grouped by applies_to (e.g. any: [...])" unless effects.is_a?(Hash)
+
+  unknown = effects.keys - Effect::APPLIES_TO
+  next if unknown.empty?
+
+  raise "themes.yml: #{name} has unknown effects key(s): #{unknown.join(', ')}. " \
+        "Allowed: #{Effect::APPLIES_TO.join(', ')}"
+end
 
 # Makes `scope` hold exactly `texts`: deletes rows that aren't listed, adds ones that are missing
 sync = lambda do |scope, texts, **attributes|
@@ -49,16 +61,19 @@ themes.each do |name, parts|
   theme = Theme.find_or_create_by!(name: name)
   sync.call(theme.title_parts.prefix, Array(parts["prefixes"]), kind: "prefix")
   sync.call(theme.title_parts.suffix, Array(parts["suffixes"]), kind: "suffix")
-  sync.call(theme.quirks, Array(parts["quirks"]))
-  sync.call(theme.histories, Array(parts["histories"]))
+
+  effects = parts["effects"] || {}
+  theme.effects.where.not(applies_to: effects.keys).destroy_all # groups taken out of the file
+  effects.each do |applies_to, texts|
+    sync.call(theme.effects.where(applies_to: applies_to), Array(texts), applies_to: applies_to)
+  end
 end
 
-# Themes taken out of the YAML, along with their title words, quirks and histories
+# Themes taken out of the YAML, along with their title words and effects
 Theme.where.not(name: themes.keys).destroy_all
 
-# Quirks and histories from before themes now live inside themes.yml, so remove the old copies
-Quirk.where(theme_id: nil).delete_all
-History.where(theme_id: nil).delete_all
+# Quirks from before themes (now effects with no theme) aren't used anymore
+Effect.where(theme_id: nil).delete_all
 
-puts "Seeded #{Theme.count} themes, #{TitlePart.count} title parts, " \
-     "#{Quirk.count} quirks and #{History.count} histories"
+puts "Seeded #{Theme.count} themes, #{TitlePart.count} title parts and #{Effect.count} effects"
+puts "No effects yet, so Generate will say there's no loot to roll. Add some in db/seeds/themes.yml." if Effect.none?

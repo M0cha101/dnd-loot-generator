@@ -17,8 +17,8 @@
           <h1>Loot with a story, rolled in one click.</h1>
           <p>
             Ready-made loot for Dungeon Masters to hand out at the table. Stop giving out another
-            plain longsword: roll up gear with a name, a quirk and a past, then keep the best finds
-            in folders for your next session.
+            plain longsword: roll up gear with a name and an effect to match, then keep the best
+            finds in folders for your next session.
           </p>
         </div>
         <div class="hero-chest" aria-hidden="true">
@@ -209,7 +209,7 @@ const tourStarted = ref(false) // until then, our own big play button covers the
 const steps = [
   {
     title: 'Roll',
-    text: 'Eight items at once. Each is real gear with a themed name, a quirk and a history.',
+    text: 'Eight items at once. Each is real gear with a themed name and an effect to match.',
   },
   {
     title: 'Keep the good ones',

@@ -1,250 +1,170 @@
-# Themes for Classic generated items. Everything in one theme should match, because a
-# generated item takes its title words, quirk and history all from the same theme:
-#   "Weeping Lantern of Lost Hope" — Feels cold even in sunlight. Was left on a grave every winter...
+# Themes for Classic generated items. A generated item takes its title words and its one effect
+# (what the item does) from the same theme, so they match:
+#   "Smouldering Torch of Embers": Its flame can't be put out by water.
 #
-# prefixes go before the item's name ("Weeping Lantern"); suffixes go after it ("Lantern of Lost Hope").
-# Keep prefixes to describing words: possessives like "Gambler's" read oddly before names
-# like "Tinker's Tools". Quirks and histories are one sentence each, no ending period needed.
+# prefixes go before the item's name ("Smouldering Torch"); suffixes go after it ("Torch of Embers").
+# Both are optional: with neither, the item keeps its plain name. Keep prefixes to describing words:
+# possessives like "Gambler's" read oddly before names like "Tinker's Tools".
+#
+# effects are grouped by what they apply to. An item can get an effect from its category's key,
+# from its gear subcategory, or from "any":
+#   any                                   every item
+#   weapon, armor, tool, gear             one category (gear = Adventuring Gear)
+#   light, container, focus, clothing,    one gear subcategory (see gear_subcategories.yml)
+#   climbing, trap, camping, utility
+# Any other key stops db:seed with an error. A theme with no matching effect is skipped for that
+# item, and an item no theme has an effect for is left out of rolls. One sentence per effect;
+# the ending period is optional. Quote any line with a colon in it.
 #
 # Re-run `bin/rails db:seed` after editing. The database is made to match this file: new
 # entries are added, and anything reworded or removed here is deleted there (whole themes too).
 
+Infinite:
+  prefixes: []
+  suffixes: []
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
+
 Silly:
-  prefixes: [Wobbly, Ticklish, Squeaky, Goofy]
-  suffixes: [of Mild Inconvenience, of the Court Jester, of Endless Giggles, of Questionable Taste]
-  quirks:
-    - "Squeaks when moved quickly"
-    - "Honks softly when dropped"
-    - "Smells faintly of birthday cake"
-    - "Wiggles when no one is looking"
-  histories:
-    - "Was the prize in a pie-eating contest nobody remembers winning"
-    - "Belonged to a jester who was fired for being too funny"
-    - "Was once mistaken for a hat at a royal banquet"
-    - "Spent a summer as a scarecrow's favorite accessory"
+  prefixes: []
+  suffixes: []
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
 
-Bizarre:
-  prefixes: [Uncanny, Inside-Out, Whispering, Misplaced]
-  suffixes: [of the Wrong Dimension, of Odd Angles, of Tuesdays, of the Upside-Down]
-  quirks:
-    - "Seems heavier than it should be"
-    - "Casts a shadow shaped like a cat"
-    - "Is warm on one side and cold on the other"
-    - "Occasionally whistles a tune no one recognizes"
-  histories:
-    - "Fell out of the sky during a hailstorm of frogs"
-    - "Was found inside a fish, perfectly dry"
-    - "Appeared in a locked room that had been empty for years"
-    - "Was traded to a wizard for a single, very specific spoon"
+Cursed:
+  prefixes: []
+  suffixes: []
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
 
-Mournful:
-  prefixes: [Weeping, Forlorn, Mournful, Grieving]
-  suffixes: [of Despair, of Lost Hope, of the Last Goodbye, of Fading Memories]
-  quirks:
-    - "Gives you an uncomfortable feeling"
-    - "Feels cold even in sunlight"
-    - "Is always slightly damp, like it has been crying"
-    - "Makes a faint sighing sound when set down"
-  histories:
-    - "Was carried by a soldier who never came home, and was all that remained of them"
-    - "Was left on a grave every winter for forty years"
-    - "Was a wedding gift between two families that are now bitter enemies"
-    - "Belonged to a widow who waited at the harbor every evening"
+Talking:
+  prefixes: []
+  suffixes: []
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
 
-Epic:
-  prefixes: [Legendary, Heroic, Valiant, Triumphant]
-  suffixes: [of Heroes, of the Final Stand, of the Unbroken, of Glory]
-  quirks:
-    - "Is worn smooth by countless battles"
-    - "Feels lighter when you're outnumbered"
-    - "Gleams brighter in the face of danger"
-    - "Hums a marching tune before a fight"
-  histories:
-    - "Belonged to a mercenary who never lost a fight, until the last one"
-    - "Was raised high at the end of a hundred-year war"
-    - "Was passed down through seven generations of champions"
-    - "Was pulled from a dragon's hoard by a farmhand who became a knight"
-
-Death:
-  prefixes: [Deathly, Bone-White, Grim, Funereal]
-  suffixes: [of the Grave, of the Reaper, of Last Breaths, of the Restless Dead]
-  quirks:
-    - "Smells like dirt"
-    - "Is cold as a corpse to the touch"
-    - "Rattles faintly like old bones"
-    - "Plants wilt when it's set near them"
-  histories:
-    - "Was buried with a hero, and later dug up by someone who didn't care much about heroes"
-    - "Was taken from a tomb that has never been found again"
-    - "Belonged to a gravedigger who outlived the whole village"
-    - "Was the last thing a necromancer touched before vanishing"
+Chaos:
+  prefixes: []
+  suffixes: []
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
 
 Fire:
   prefixes: [Smouldering, Ashen, Scorched, Blazing]
   suffixes: [of Embers, of Cinders, of the Burning Hall, of the Forge]
-  quirks:
-    - "Always slightly warm"
-    - "Leaves sooty fingerprints"
-    - "Smells of woodsmoke"
-    - "Glows red at the edges in the dark"
-  histories:
-    - "Spent decades hanging over a tavern fireplace"
-    - "Was pulled from the ruins of a burned-down library"
-    - "Was forged in a volcano by a smith who never returned"
-    - "Survived a dragon's attack that melted everything around it"
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
 
 Frost:
   prefixes: [Frostbitten, Icebound, Glacial, Rime-Covered]
   suffixes: [of the Long Winter, of the Frozen North, of Snowfall, of Endless Ice]
-  quirks:
-    - "Is always covered in a thin layer of frost"
-    - "Makes your breath fog when you hold it"
-    - "Crackles like ice in warm rooms"
-    - "Never melts the snow that lands on it"
-  histories:
-    - "Was found frozen in a glacier, perfectly preserved"
-    - "Belonged to a hermit who lived on a mountaintop for fifty years"
-    - "Was carried across a frozen sea by a desperate expedition"
-    - "Was a gift from a winter court that only appears on the longest night"
-
-Shadow:
-  prefixes: [Shadowed, Dusk-Touched, Veiled, Midnight]
-  suffixes: [of Shadows, of the Unseen, of Whispers, of the New Moon]
-  quirks:
-    - "Hums quietly at night"
-    - "Its shadow moves a moment too late"
-    - "Is hard to find even right after you set it down"
-    - "Seems darker than the room it's in"
-  histories:
-    - "Was stolen from a thieves' guild by a better thief"
-    - "Belonged to a spy who served three kingdoms at once"
-    - "Was hidden inside a wall for a century"
-    - "Was used in a heist that is still unsolved"
-
-Holy:
-  prefixes: [Blessed, Hallowed, Radiant, Sanctified]
-  suffixes: [of the Dawn, of Saints, of the Faithful, of Light]
-  quirks:
-    - "Glows faintly"
-    - "Is warm to the touch, like sunlight"
-    - "Smells faintly of incense"
-    - "Undead seem to avoid it"
-  histories:
-    - "Was blessed at a temple that has since fallen"
-    - "Was carried by a pilgrim across a thousand miles"
-    - "Belonged to a paladin who broke their oath, then made amends"
-    - "Sat on an altar and was prayed over for generations"
-
-Nature:
-  prefixes: [Mossy, Verdant, Thorned, Wild]
-  suffixes: [of the Old Forest, of the Wilds, of Spring, of Deep Roots]
-  quirks:
-    - "Tastes like herbs for some reason"
-    - "Has tiny flowers growing in its cracks"
-    - "Birds seem to like it"
-    - "Smells like rain on leaves"
-  histories:
-    - "Was grown, not made, by a circle of druids"
-    - "Was found tangled in the roots of an ancient oak"
-    - "Belonged to a ranger who spoke more to wolves than to people"
-    - "Was left as an offering at a forest shrine"
-
-Sea:
-  prefixes: [Salt-Crusted, Tidal, Barnacled, Sunken]
-  suffixes: [of the Deep, of the Tides, of the Drowned, of the Storm-Tossed Sea]
-  quirks:
-    - "Always smells of salt water"
-    - "Hold it to your ear and you can hear waves"
-    - "Is never quite dry"
-    - "Has a barnacle that keeps growing back"
-  histories:
-    - "Spent a century at the bottom of a lake"
-    - "Was recovered from a pirate shipwreck"
-    - "Belonged to a lighthouse keeper who never left the island"
-    - "Was won from a sea captain who swore they had met a mermaid"
-
-Royal:
-  prefixes: [Regal, Gilded, Crowned, Noble]
-  suffixes: [of Kings, of the Throne, of the Royal Court, of the Lost Crown]
-  quirks:
-    - "Is finer than it has any right to be"
-    - "Bears a tiny crown engraving"
-    - "Feels heavier when you're being humble"
-    - "Makes people bow slightly without knowing why"
-  histories:
-    - "Bears the crest of a noble house that no longer exists"
-    - "Was crafted for a noble who died before paying for it"
-    - "Was smuggled out of a palace during a revolution"
-    - "Was a coronation gift that the king immediately regifted"
-
-Luck:
-  prefixes: [Lucky, Fortunate, Charmed, Serendipitous]
-  suffixes: [of Fortune, of Second Chances, of the Lucky Break, of Loaded Dice]
-  quirks:
-    - "Always lands right side up"
-    - "Coins seem to turn up near it"
-    - "Feels warmer when a bet is about to pay off"
-    - "Has a tiny horseshoe scratched into it"
-  histories:
-    - "Was won in a card game, and the loser still wants it back"
-    - "Was bought from a merchant who swore it was cursed, then left town in a hurry"
-    - "Survived three shipwrecks without a scratch"
-    - "Belonged to a gambler who never lost, until they sold it"
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
 
 Storm:
   prefixes: [Thundering, Stormcalled, Crackling, Tempest-Touched]
   suffixes: [of the Storm, of Thunder, of Lightning, of the Gale]
-  quirks:
-    - "Makes your hair stand on end"
-    - "Smells like the air before rain"
-    - "Sparks when it touches metal"
-    - "Rattles slightly during thunderstorms"
-  histories:
-    - "Was struck by lightning and somehow improved"
-    - "Belonged to a sailor who sailed straight into a hurricane and back"
-    - "Was found on a mountaintop after a great storm"
-    - "Was carried by a messenger who outran a tornado"
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
 
-Happiness:
-  prefixes: [Cheerful, Sunny, Joyful, Merry]
-  suffixes: [of Good Cheer, of Sunny Days, of Laughter, of the Festival]
-  quirks:
-    - "Makes you hum without noticing"
-    - "Feels like a warm hug"
-    - "Smells like fresh bread"
-    - "Seems to sparkle in good company"
-  histories:
-    - "Was crafted by an apprentice who was trying to impress their master"
-    - "Was passed around at a village festival for generations"
-    - "Was a gift between best friends that kept being returned as a joke"
-    - "Belonged to a traveling bard who made everyone smile"
+Shadow:
+  prefixes: [Shadowed, Dusk-Touched, Veiled, Midnight]
+  suffixes: [of Shadows, of the Unseen, of Whispers, of the New Moon]
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
 
-Cosmic:
-  prefixes: [Starforged, Celestial, Nebulous, Void-Touched]
-  suffixes: [of the Stars, of the Endless Void, of the Falling Comet, of Distant Worlds]
-  quirks:
-    - "Tiny stars drift across its surface at night"
-    - "Points north, unless a comet is passing"
-    - "Feels weightless for a moment when you first pick it up"
-    - "Hums a low note that sounds like the night sky feels"
-  histories:
-    - "Fell to earth inside a meteor that left a crater the size of a village"
-    - "Belonged to an astronomer who claimed the stars spoke back"
-    - "Was found floating, perfectly still, above a mountaintop observatory"
-    - "Was traded by a stranger who said they had come a very long way"
+Holy:
+  prefixes: [Blessed, Hallowed, Radiant, Sanctified]
+  suffixes: [of the Dawn, of Saints, of the Faithful, of Light]
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
 
-Eternity:
+Death:
+  prefixes: [Deathly, Bone-White, Grim, Funereal]
+  suffixes: [of the Grave, of the Reaper, of Last Breaths, of the Restless Dead]
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
+
+Time:
   prefixes: [Ageless, Undying, Everlasting, Timeworn]
   suffixes: [of Eternity, of the Endless Ages, of Forever, of the Turning Hourglass, of Infinity]
-  quirks:
-    - "Never gathers dust, no matter how long it sits"
-    - "Hums along with any clock in the room"
-    - "Looks brand new and ancient at the same time"
-    - "Has a small hourglass inside it that never runs out"
-    - "Its reflection holds a smaller copy of itself, and that one does too, forever"
-  histories:
-    - "Has been found in the ruins of three different empires"
-    - "Belonged to a monk who has been meditating for six hundred years"
-    - "Was sealed in a vault that was meant to stay closed until the end of time"
-    - "Appears in paintings from every age, always looking exactly the same"
-    - "Was made by a mathematician who spent their whole life trying to finish counting"
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
+
+Luck:
+  prefixes: [Lucky, Fortunate, Charmed, Serendipitous]
+  suffixes: [of Fortune, of Second Chances, of the Lucky Break, of Loaded Dice]
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
+
+Gravity:
+  prefixes: []
+  suffixes: []
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
+
+Nature:
+  prefixes: []
+  suffixes: []
+  effects:
+    any: []
+    weapon: []
+    armor: []
+    tool: []
+    gear: []
