@@ -1,5 +1,5 @@
-# Shared by Theme, TitlePart and Effect: pick the rows that have gone the longest without being
-# used, so generated items don't repeat the same theme, title words or effect back to back.
+# Shared by Theme and Effect: pick the rows that have gone the longest without being
+# used, so generated items don't repeat the same theme or effect back to back.
 # Needs a nullable `last_used_at` datetime column (nil = never used).
 module LeastRecentlyUsed
   extend ActiveSupport::Concern

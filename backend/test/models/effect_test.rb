@@ -35,13 +35,28 @@ class EffectTest < ActiveSupport::TestCase
   end
 
   test "requires text" do
-    assert_not Effect.new(theme: themes(:fire), applies_to: "any", text: "").valid?
+    assert_not Effect.new(theme: themes(:fire), applies_to: "any", text: "", prefix: "Scorched").valid?
   end
 
   test "applies_to must be one of the allowed keys" do
-    assert Effect.new(theme: themes(:fire), applies_to: "light", text: "Glows").valid?
-    assert Effect.new(theme: themes(:fire), applies_to: "reach", text: "Glows").valid? # from subcategories.yml
-    assert_not Effect.new(theme: themes(:fire), applies_to: "weapons", text: "Glows").valid? # category name, not key
-    assert_not Effect.new(theme: themes(:fire), text: "Glows").valid?
+    assert Effect.new(theme: themes(:fire), applies_to: "light", text: "Glows", prefix: "Glowing").valid?
+    assert Effect.new(theme: themes(:fire), applies_to: "reach", text: "Glows", prefix: "Glowing").valid? # from subcategories.yml
+    assert_not Effect.new(theme: themes(:fire), applies_to: "weapons", text: "Glows", prefix: "Glowing").valid? # category name, not key
+    assert_not Effect.new(theme: themes(:fire), text: "Glows", prefix: "Glowing").valid?
+  end
+
+  test "needs a prefix or a suffix" do
+    effect = Effect.new(theme: themes(:fire), applies_to: "any", text: "Glows")
+    assert_not effect.valid?
+
+    effect.suffix = "of Light"
+    assert effect.valid?
+  end
+
+  test "title_for puts the prefix and suffix around the name, skipping a blank one" do
+    assert_equal "Prop Shortsword", Effect.new(prefix: "Prop").title_for("Shortsword")
+    assert_equal "Shortsword of Theatrics", Effect.new(suffix: "of Theatrics", prefix: "").title_for("Shortsword")
+    assert_equal "Prop Shortsword of Theatrics",
+                 Effect.new(prefix: "Prop", suffix: "of Theatrics").title_for("Shortsword")
   end
 end

@@ -1,9 +1,9 @@
-# Classic (non-AI) loot: a random base item, given a theme. The theme supplies the
-# title words and one effect (what the item does), so they match:
+# Classic (non-AI) loot: a random base item, given one effect (what the item does) from a theme.
+# The effect also names the item, with its prefix and/or suffix:
 #
 #   ClassicItemGenerator.new.call(count: 8)
-#   # => [{ name: "Smouldering Torch of Embers", item_type: "adventuring-gear",
-#   #       description: "Its flame can't be put out by water.", source: "classic" }, ...]
+#   # => [{ name: "Prop Shortsword", item_type: "weapons",
+#   #       description: "The blade slides back into the hilt on impact.", source: "classic" }, ...]
 #
 # Each item's category is rolled using CATEGORY_WEIGHTS, then an item is picked from that
 # category, so the big categories (half the library is adventuring gear) don't crowd out the rest.
@@ -14,7 +14,7 @@
 # BaseItem#effect_keys (its category key, its subcategory, or "any"). Items no effect fits
 # are left out of the roll, and if nothing fits at all, call raises NoEffectsError.
 #
-# Themes, title words and effects are all taken least recently used first,
+# Themes and effects are both taken least recently used first,
 # so a roll of 8 gets 8 different themes (when there are enough) and repeats are rare.
 class ClassicItemGenerator
   DEFAULT_COUNT = 8
@@ -101,14 +101,11 @@ class ClassicItemGenerator
       themes.take_least_recently_used.first
   end
 
-  # Title words are optional: with none, the item keeps its plain name
   def themed_item(base_item, theme)
-    prefix = theme.prefixes.take_least_recently_used.first
-    suffix = theme.suffixes.take_least_recently_used.first
     effect = theme.effects.where(applies_to: base_item.effect_keys).take_least_recently_used.first
 
     {
-      name: ItemTitle.build(base_item.name, prefix: prefix&.text, suffix: suffix&.text),
+      name: effect.title_for(base_item.name),
       item_type: base_item.category,
       description: ItemDescription.build(effect.text),
       source: "classic"

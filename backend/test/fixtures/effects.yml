@@ -1,20 +1,25 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 # One row for each case the least-recently-used picking cares about. All fit any item.
+# never_used is picked first, so items in tests are named "Scorched <item>".
 
 never_used:
   theme: fire
   applies_to: any
   text: Never used
+  prefix: Scorched
   last_used_at:
 
 used_long_ago:
   theme: fire
   applies_to: any
   text: Used three days ago
+  suffix: of Embers
   last_used_at: <%= 3.days.ago.to_fs(:db) %>
 
 used_recently:
   theme: fire
   applies_to: any
   text: Used an hour ago
+  prefix: Ashen
+  suffix: of Cinders
   last_used_at: <%= 1.hour.ago.to_fs(:db) %>

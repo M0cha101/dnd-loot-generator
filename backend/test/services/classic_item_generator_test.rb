@@ -4,9 +4,9 @@ class ClassicItemGeneratorTest < ActiveSupport::TestCase
   test "combines a base item and a theme's effect into a classic item" do
     item = ClassicItemGenerator.new.call(count: 1).first
 
-    # The Fire fixture has no title words, so the item keeps its plain name
-    assert_includes BaseItem.pluck(:name), item[:name]
-    assert_equal BaseItem.find_by(name: item[:name]).category, item[:item_type]
+    base_name = item[:name].delete_prefix("Scorched ")
+    assert_includes BaseItem.pluck(:name), base_name
+    assert_equal BaseItem.find_by(name: base_name).category, item[:item_type]
     assert_equal "classic", item[:source]
     assert_equal "Never used.", item[:description] # the least recently used effect
   end
@@ -22,20 +22,18 @@ class ClassicItemGeneratorTest < ActiveSupport::TestCase
     assert_in_delta Time.current, effects(:never_used).reload.last_used_at, 5.seconds
   end
 
-  test "adds the theme's title words" do
-    themes(:fire).title_parts.create!(kind: "prefix", text: "Scorched")
-    themes(:fire).title_parts.create!(kind: "suffix", text: "of Embers")
+  test "names the item with the picked effect's prefix and suffix" do
+    Effect.delete_all
+    themes(:fire).effects.create!(applies_to: "weapon", text: "Retracts like a stage prop", prefix: "Prop", suffix: "of Theatrics")
 
     item = ClassicItemGenerator.new.call(count: 1).first
 
-    base_name = BaseItem.pluck(:name).find { |name| item[:name].include?(name) }
-    assert base_name, "title should contain a base item's name"
-    assert_includes [ "Scorched #{base_name}", "#{base_name} of Embers", "Scorched #{base_name} of Embers" ], item[:name]
+    assert_equal "Prop Longsword of Theatrics", item[:name]
   end
 
   test "only gives an item effects that apply to it, and leaves out items nothing fits" do
     Effect.delete_all
-    themes(:fire).effects.create!(applies_to: "weapon", text: "Cuts through rope like butter")
+    themes(:fire).effects.create!(applies_to: "weapon", text: "Cuts through rope like butter", prefix: "Keen")
 
     items = ClassicItemGenerator.new.call(count: 10)
 
@@ -44,8 +42,8 @@ class ClassicItemGeneratorTest < ActiveSupport::TestCase
   end
 
   test "skips themes with no matching effect" do
-    hollow = Theme.create!(name: "Hollow") # title words, but no effects
-    hollow.title_parts.create!(kind: "prefix", text: "Hollow")
+    hollow = Theme.create!(name: "Hollow")
+    hollow.effects.create!(applies_to: "light", text: "Glows", prefix: "Hollow") # fits no fixture item
 
     5.times do
       items = ClassicItemGenerator.new.call(count: 2)
@@ -57,7 +55,7 @@ class ClassicItemGeneratorTest < ActiveSupport::TestCase
     Effect.delete_all
     %w[Fire Frost].each do |name|
       theme = Theme.find_or_create_by!(name: name)
-      theme.effects.create!(applies_to: "any", text: "#{name} effect")
+      theme.effects.create!(applies_to: "any", text: "#{name} effect", prefix: name)
     end
 
     items = ClassicItemGenerator.new.call(count: 2) # 2 base item fixtures

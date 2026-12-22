@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_21_140100) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_21_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -31,6 +31,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_21_140100) do
     t.datetime "updated_at", null: false
     t.bigint "theme_id"
     t.string "applies_to", null: false
+    t.string "prefix"
+    t.string "suffix"
     t.index ["theme_id", "applies_to"], name: "index_effects_on_theme_id_and_applies_to"
     t.index ["theme_id"], name: "index_effects_on_theme_id"
   end
@@ -64,17 +66,6 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_21_140100) do
     t.index ["name"], name: "index_themes_on_name", unique: true
   end
 
-  create_table "title_parts", force: :cascade do |t|
-    t.bigint "theme_id", null: false
-    t.string "kind", null: false
-    t.string "text", null: false
-    t.datetime "last_used_at"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["theme_id", "kind", "text"], name: "index_title_parts_on_theme_id_and_kind_and_text", unique: true
-    t.index ["theme_id"], name: "index_title_parts_on_theme_id"
-  end
-
   create_table "users", force: :cascade do |t|
     t.string "email", null: false
     t.string "password_digest", null: false
@@ -86,5 +77,4 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_21_140100) do
   add_foreign_key "effects", "themes"
   add_foreign_key "folders", "users"
   add_foreign_key "items", "folders"
-  add_foreign_key "title_parts", "themes"
 end
