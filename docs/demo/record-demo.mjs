@@ -323,7 +323,7 @@ async function main() {
   fs.rmSync(frameDir, { recursive: true, force: true })
   fs.mkdirSync(frameDir)
 
-  const api = await request.newContext({ baseURL: API, extraHTTPHeaders: { Origin: APP } })
+  const api = await request.newContext({ baseURL: API, extraHTTPHeaders: { Origin: APP, 'X-Requested-With': 'XMLHttpRequest' } })
   await signIn(api)
   const { roll, spare } = await pickRoll(api)
   await seedFolders(api, spare)

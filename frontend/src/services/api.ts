@@ -44,7 +44,11 @@ export async function apiFetch<T = void>(path: string, options: ApiOptions = {})
   const response = await fetch(`${API_URL}${path}`, {
     method: options.method ?? 'GET',
     credentials: 'include', // the backend is on another port, so the cookie has to be asked for
-    headers: options.body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    headers: {
+      // The backend refuses changes without this, so other sites can't forge them (see ApplicationController)
+      'X-Requested-With': 'XMLHttpRequest',
+      ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+    },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   })
 

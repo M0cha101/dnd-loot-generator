@@ -54,6 +54,23 @@ class AuthTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "changes without the X-Requested-With header are refused, so other sites can't forge them" do
+    sign_in_as users(:one)
+
+    assert_no_difference("Folder.count") do
+      post "/api/folders", params: { folder: { name: "Forged" } }, as: :json, headers: { "X-Requested-With" => nil }
+    end
+    assert_response :forbidden
+
+    assert_no_difference("Folder.count") do
+      delete "/api/folders/#{folders(:one).id}", headers: { "X-Requested-With" => nil }
+    end
+    assert_response :forbidden
+
+    get "/api/folders" # reading doesn't need it
+    assert_response :success
+  end
+
   test "everything else needs a login" do
     get "/api/session"
     assert_response :unauthorized
