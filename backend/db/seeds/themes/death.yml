@@ -10,9 +10,6 @@ Death:
       - text: "Turns ice cold when its owner is in mortal danger, but never reveals what the danger is or where it's coming from"
         prefix: "Foreboding"
         suffix: "of Impending Doom"
-      - text: "Once ever, for 5 rounds, its owner keeps fighting even below 0 hit points and damage counts into the negatives, and if they're still negative when it ends, they die instantly"
-        prefix: "Undying"
-        suffix: "of Borrowed Time"
     reach: []
     thrown: []
     heavy: []
@@ -57,6 +54,9 @@ Death:
       - text: "Once a day, it raises a small animal skeleton that follows simple orders until sunrise"
         prefix:
         suffix: "of the Pet Cemetery"
+      - text: "Once ever, for 5 rounds, its owner keeps fighting even below 0 hit points and damage counts into the negatives, and if they're still negative when it ends, they die instantly"
+        prefix: "Undying"
+        suffix: "of Borrowed Time"
     clothing: []
     climbing: []
     trap: []
