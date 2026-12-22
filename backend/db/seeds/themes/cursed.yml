@@ -5,26 +5,26 @@
 Cursed:
   effects:
     any:
-      - text: "Nearly impossible to break, but if it ever does, the user gets buck teeth and large ears for 1 week"
-        prefix: "Hare-ful"
-        suffix: "of the Hare"
       - text: "Once a day, a random stranger becomes absolutely convinced it's theirs, that its owner stole it, and makes a scene about it"
         prefix: "Disputed"
         suffix: "of Stolen Goods"
-      - text: "Every so often it randomly locks in place midair and won't budge for a minute, no matter who's holding it or what it's attached to"
-        prefix: "Stubborn"
-        suffix: "of Bad Timing"
       - text: "On a full moon, its owner polymorphs into a pig until sunrise"
         prefix: "Moonstruck"
         suffix: "of the Werepig"
-      - text: "If it's lost, sold or thrown away, it's back in your pack by morning"
-        prefix: "Returning"
+      - text: "If it's lost, sold or thrown away, it's back in its owner's pack by morning"
+        prefix:
         suffix: "of No Escape"
-      - text: "Works incredibly well, but its owner becomes horrendously ugly whenever it's in use"
-        prefix: "Hideous"
-        suffix: "of Ruined Portraits"
     # weapon
-    weapon: []
+    weapon:
+      - text: "Nearly impossible to break, but if it ever does, its owner gets buck teeth and large ears for 1 week"
+        prefix: "Hare-ful"
+        suffix: "of the Hare"
+      - text: "Every so often it randomly locks in place midair and won't budge for a minute, no matter who's holding it or what it's attached to"
+        prefix: "Stubborn"
+        suffix: "of Bad Timing"
+      - text: "Works incredibly well, but its owner becomes horrendously ugly whenever it's in use"
+        prefix:
+        suffix: "of Ruined Portraits"
     reach: []
     thrown: []
     heavy: []
@@ -32,16 +32,28 @@ Cursed:
     blade: []
     blunt: []
     # armor
-    armor: []
+    armor:
+      - text: "Nearly impossible to break, but if it ever does, its owner gets buck teeth and large ears for 1 week"
+        prefix: "Hare-ful"
+        suffix: "of the Hare"
+      - text: "Every so often it randomly locks in place midair and won't budge for a minute, no matter who's holding it or what it's attached to"
+        prefix: "Stubborn"
+        suffix: "of Bad Timing"
+      - text: "Works incredibly well, but its owner becomes horrendously ugly whenever it's in use"
+        prefix:
+        suffix: "of Ruined Portraits"
     light_armor: []
     medium_armor: []
     heavy_armor: []
     shield: []
     # tool
     tool:
-      - text: "Works supernaturally well, but always has the texture its user would hate most: damp felt, sticky slime, nails-on-chalkboard grit, etc."
+      - text: "Works supernaturally well, but always has the texture its owner would hate most: damp felt, sticky slime, nails-on-chalkboard grit, etc."
         prefix: "Unpleasant"
         suffix: "of Begrudging Excellence"
+      - text: "Works incredibly well, but its owner becomes horrendously ugly whenever it's in use"
+        prefix:
+        suffix: "of Ruined Portraits"
     artisan: []
     instrument: []
     game: []
@@ -52,7 +64,13 @@ Cursed:
     container: []
     focus: []
     clothing: []
-    climbing: []
+    climbing:
+      - text: "Nearly impossible to break, but if it ever does, its owner gets buck teeth and large ears for 1 week"
+        prefix: "Hare-ful"
+        suffix: "of the Hare"
+      - text: "Every so often it randomly locks in place midair and won't budge for a minute, no matter who's holding it or what it's attached to"
+        prefix: "Stubborn"
+        suffix: "of Bad Timing"
     trap: []
     camping: []
     utility: []

@@ -4,10 +4,7 @@
 
 Shadow:
   effects:
-    any:
-      - text: "Once ever, its owner can snuff out every light within 1 mile by holding on to it for 1 minute, slowly going blind as it charges and their sight returns after 1 hour"
-        prefix: "Snuffing"
-        suffix: "of the Blackout"
+    any: []
     # weapon
     weapon: []
     reach: []
@@ -30,9 +27,15 @@ Shadow:
     kit: []
     # gear
     gear: []
-    light: []
+    light:
+      - text: "Once ever, its owner can snuff out every light within 1 mile by holding on to it for 1 minute, slowly going blind as it charges and their sight returns after 1 hour"
+        prefix: "Snuffing"
+        suffix: "of the Blackout"
     container: []
-    focus: []
+    focus:
+      - text: "Once ever, its owner can snuff out every light within 1 mile by holding on to it for 1 minute, slowly going blind as it charges and their sight returns after 1 hour"
+        prefix: "Snuffing"
+        suffix: "of the Blackout"
     clothing: []
     climbing: []
     trap: []

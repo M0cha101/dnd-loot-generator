@@ -4,12 +4,12 @@
 
 Luck:
   effects:
-    any:
+    any: []
+    # weapon
+    weapon:
       - text: "Works horrendously most of the time, works better than any alternative some of the time"
         prefix: "Mostly Horrible"
         suffix: "of the Jackpot"
-    # weapon
-    weapon: []
     reach: []
     thrown: []
     heavy: []
@@ -17,13 +17,19 @@ Luck:
     blade: []
     blunt: []
     # armor
-    armor: []
+    armor:
+      - text: "Works horrendously most of the time, works better than any alternative some of the time"
+        prefix: "Mostly Horrible"
+        suffix: "of the Jackpot"
     light_armor: []
     medium_armor: []
     heavy_armor: []
     shield: []
     # tool
-    tool: []
+    tool:
+      - text: "Works horrendously most of the time, works better than any alternative some of the time"
+        prefix: "Mostly Horrible"
+        suffix: "of the Jackpot"
     artisan: []
     instrument: []
     game: []

@@ -8,26 +8,23 @@ Silly:
       - text: "Makes a stupid noise when used (DM gets to pick whatever noise they want)"
         prefix: "Stupid Sounding"
         suffix: "of Sound Effects"
-      - text: "Anyone who looks directly at it bursts into an ugly, snorting laugh they can't control for a few seconds"
-        prefix: "Hilarious"
-        suffix: "of Ugly Laughter"
       - text: "Whoever carries or wears it is able to speak in a deep, sultry, late-night-radio voice at will"
-        prefix: "Smooth"
+        prefix:
         suffix: "of the Velvet Voice"
       - text: "Any horse that sees its owner calmly walks over and lies down on top of them, as if following orders"
-        prefix: "Marked"
+        prefix:
         suffix: "of the Equine Conspiracy"
-      - text: "Every time it's used, something random happens to its user's eyebrows: one vanishes, both vanish, or they merge into a unibrow"
+      - text: "Every time it's used, something random happens to its owner's eyebrows: one vanishes, both vanish, or they merge into a unibrow"
         prefix: "Brow-Raising"
         suffix: "of Hairy Misfortune"
     # weapon
     weapon:
-      - text: "Its shadow can take any shape you imagine, like a shadow puppet: a dragon, a door, a very rude hand gesture"
+      - text: "Its shadow can take any shape its owner imagines, like a shadow puppet: a dragon, a door, a very rude hand gesture"
         prefix: "Misleading"
         suffix: "of Misdirection"
       - text: "On a hit, the target's outfit falls off and leaves them in their underwear, and nobody ever gets hurt"
         prefix: "Mostly Harmless"
-        suffix: "of Embarassment"
+        suffix: "of Embarrassment"
     reach:
       - text: "Can stretch to reach almost anything, but the farther out it goes, the wobblier and less accurate it gets"
         prefix: "Wobbly"
@@ -41,11 +38,11 @@ Silly:
       #   prefix:
       #   suffix:
     ranged:
-      - text: "Doesn't need arrows or bolts, it fires whatever you load into it, though some things work better than others"
-        prefix: "Practical"
+      - text: "Doesn't need arrows or bolts, it fires whatever its owner loads into it, though some things work better than others"
+        prefix:
         suffix: "of Improvisation"
     blade:
-      - text: "Works like a prop sword: the blade slides back into the hilt on impact, and only you can lock it in place for real"
+      - text: "Works like a prop sword: the blade slides back into the hilt on impact, and only its owner can lock it in place for real"
         prefix: "Prop"
         suffix: "of Theatrics"
     blunt:
@@ -57,9 +54,12 @@ Silly:
       - text: "It brings out your eyes"
         prefix: "Flattering"
         suffix: "of Good Lighting"
-      - text: "When an enemy grabs you, a hidden panel pops open and fake spring snakes burst out at them"
+      - text: "When an enemy grabs its owner, a hidden panel pops open and fake spring snakes burst out at them"
         prefix: "Booby-Trapped"
         suffix: "of Spring Snakes"
+      - text: "Anyone who looks directly at it bursts into an ugly, snorting laugh they can't control for a few seconds"
+        prefix: "Hilarious"
+        suffix: "of Ugly Laughter"
     light_armor: []
     medium_armor: []
     heavy_armor: []
@@ -74,7 +74,7 @@ Silly:
       #   suffix:
     artisan: []
     instrument:
-      - text: "Instead of music coming out, there is a switch to blast freezing or scolding water out of it"
+      - text: "Instead of music coming out, there is a switch to blast freezing or scalding water out of it"
         prefix: "Hydrant"
         suffix: "of Soaking"
     game: []
@@ -84,7 +84,13 @@ Silly:
     light: []
     container: []
     focus: []
-    clothing: []
+    clothing:
+      - text: "It brings out your eyes"
+        prefix: "Flattering"
+        suffix: "of Good Lighting"
+      - text: "Anyone who looks directly at it bursts into an ugly, snorting laugh they can't control for a few seconds"
+        prefix: "Hilarious"
+        suffix: "of Ugly Laughter"
     climbing: []
     trap: []
     camping: []

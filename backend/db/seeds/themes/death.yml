@@ -12,16 +12,16 @@ Death:
         prefix: "Undying"
         suffix: "of Borrowed Time"
       - text: "Once a day, it raises a small animal skeleton that follows simple orders until sunrise"
-        prefix: "Bone-Tailed"
-        suffix: "of the Pet Cemetary"
+        prefix:
+        suffix: "of the Pet Cemetery"
       - text: "Once ever, its owner can summon a skeletal ferryman, who silently carries them and their companions across any body of water in an instant"
-        prefix: "Drifting"
+        prefix:
         suffix: "of the Dead Ferryman"
+    # weapon
+    weapon:
       - text: "Turns ice cold when its owner is in mortal danger, but never reveals what the danger is or where it's coming from"
         prefix: "Foreboding"
         suffix: "of Impending Doom"
-    # weapon
-    weapon: []
     reach: []
     thrown: []
     heavy: []
@@ -29,7 +29,10 @@ Death:
     blade: []
     blunt: []
     # armor
-    armor: []
+    armor:
+      - text: "Turns ice cold when its owner is in mortal danger, but never reveals what the danger is or where it's coming from"
+        prefix: "Foreboding"
+        suffix: "of Impending Doom"
     light_armor: []
     medium_armor: []
     heavy_armor: []
@@ -44,7 +47,10 @@ Death:
     gear: []
     light: []
     container: []
-    focus: []
+    focus:
+      - text: "Turns ice cold when its owner is in mortal danger, but never reveals what the danger is or where it's coming from"
+        prefix: "Foreboding"
+        suffix: "of Impending Doom"
     clothing: []
     climbing: []
     trap: []

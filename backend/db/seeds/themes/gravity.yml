@@ -4,10 +4,7 @@
 
 Gravity:
   effects:
-    any:
-      - text: "Any object pressed against it sticks as if welded, until you say the command word to release it"
-        prefix: "Sticky"
-        suffix: "of Magnetic Improvisation"
+    any: []
     # weapon
     weapon: []
     reach: []
@@ -21,12 +18,21 @@ Gravity:
         suffix: "of Inconsistency"
     ranged: []
     blade: []
-    blunt: []
+    blunt:
+      - text: "Any object pressed against it sticks as if welded, until its owner says the command word to release it"
+        prefix: "Sticky"
+        suffix: "of Magnetic Improvisation"
     # armor
-    armor: []
+    armor:
+      - text: "Any object pressed against it sticks as if welded, until its owner says the command word to release it"
+        prefix: "Sticky"
+        suffix: "of Magnetic Improvisation"
     light_armor: []
     medium_armor: []
-    heavy_armor: []
+    heavy_armor:
+      - text: "Becomes impossibly heavy at sea level, and weightless on mountaintops"
+        prefix: "Lofty"
+        suffix: "of Thin Air"
     shield: []
     # tool
     tool: []

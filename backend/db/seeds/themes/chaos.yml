@@ -9,7 +9,7 @@ Chaos:
         prefix: "Kitchen-Wrecking"
         suffix: "of the Angry Chef"
       - text: "On days of the month that are a prime number, all nearby animals go into a frenzy around its owner"
-        prefix: "Prime"
+        prefix:
         suffix: "of the Indivisible"
       - text: "Once a day, for 30 seconds, random things sprout from the ground around its owner; roll a d6 for each one's size, from Tiny (1) to Gargantuan (6)"
         prefix: "Sprouting"
@@ -18,7 +18,7 @@ Chaos:
         prefix: "Dizzying"
         suffix: "of Spinning"
       - text: "Once a day, its owner can gain a bloodhound's sense of smell for 1 hour, but 1d100 of a random Tiny creature appear around them"
-        prefix: "Keen-Nosed"
+        prefix:
         suffix: "of Surprise Critters"
     # weapon
     weapon: []
