@@ -53,10 +53,37 @@ class EffectTest < ActiveSupport::TestCase
     assert effect.valid?
   end
 
-  test "title_for puts the prefix and suffix around the name, skipping a blank one" do
-    assert_equal "Prop Shortsword", Effect.new(prefix: "Prop").title_for("Shortsword")
-    assert_equal "Shortsword of Theatrics", Effect.new(suffix: "of Theatrics", prefix: "").title_for("Shortsword")
+  # Stands in for Random: rand returns the given numbers in order
+  class FixedRandom
+    def initialize(*numbers) = @numbers = numbers
+    def rand = @numbers.shift
+  end
+
+  test "title_for uses the only one there is, without rolling" do
+    assert_equal "Prop Shortsword", Effect.new(prefix: "Prop").title_for("Shortsword", random: FixedRandom.new)
+    assert_equal "Shortsword of Theatrics",
+                 Effect.new(prefix: "", suffix: "of Theatrics").title_for("Shortsword", random: FixedRandom.new)
+  end
+
+  test "title_for with both usually picks one, half and half" do
+    effect = Effect.new(prefix: "Prop", suffix: "of Theatrics")
+
+    assert_equal "Prop Shortsword", effect.title_for("Shortsword", random: FixedRandom.new(0.9, 0.2))
+    assert_equal "Shortsword of Theatrics", effect.title_for("Shortsword", random: FixedRandom.new(0.9, 0.7))
+  end
+
+  test "title_for with both uses both now and then" do
+    effect = Effect.new(prefix: "Prop", suffix: "of Theatrics")
+
     assert_equal "Prop Shortsword of Theatrics",
-                 Effect.new(prefix: "Prop", suffix: "of Theatrics").title_for("Shortsword")
+                 effect.title_for("Shortsword", random: FixedRandom.new(Effect::BOTH_CHANCE - 0.01))
+  end
+
+  test "title_for with both comes out every way over many rolls" do
+    effect = Effect.new(prefix: "Prop", suffix: "of Theatrics")
+    names = 300.times.map { effect.title_for("Shortsword", random: Random.new(_1)) }.tally
+
+    assert_equal [ "Prop Shortsword", "Prop Shortsword of Theatrics", "Shortsword of Theatrics" ], names.keys.sort
+    assert_operator names["Prop Shortsword of Theatrics"], :<, names["Prop Shortsword"]
   end
 end

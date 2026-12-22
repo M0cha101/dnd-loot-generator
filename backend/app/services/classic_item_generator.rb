@@ -1,5 +1,5 @@
 # Classic (non-AI) loot: a random base item, given one effect (what the item does) from a theme.
-# The effect also names the item, with its prefix and/or suffix:
+# The effect also names the item, with its prefix or suffix (now and then both; see Effect#title_for):
 #
 #   ClassicItemGenerator.new.call(count: 8)
 #   # => [{ name: "Prop Shortsword", item_type: "weapons",
@@ -105,7 +105,7 @@ class ClassicItemGenerator
     effect = theme.effects.where(applies_to: base_item.effect_keys).take_least_recently_used.first
 
     {
-      name: effect.title_for(base_item.name),
+      name: effect.title_for(base_item.name, random: @random),
       item_type: base_item.category,
       description: ItemDescription.build(effect.text),
       source: "classic"

@@ -1,6 +1,6 @@
 # What a generated item does, e.g. "Sheds bright light for 10 feet when you speak its name".
 # Each effect belongs to a theme and says which items it fits (applies_to), so a lantern never
-# gets a weapon's effect. Its prefix and/or suffix name the item: "Prop" + "Shortsword".
+# gets a weapon's effect. Its prefix and/or suffix name the item: "Prop" + "Shortsword" (see title_for).
 # Edited in db/seeds/themes/ (one file per theme).
 # last_used_at is set when the generator picks it, so recently used effects can be skipped.
 class Effect < ApplicationRecord
@@ -18,10 +18,21 @@ class Effect < ApplicationRecord
     [ "any", *BaseItem::CATEGORY_KEYS.values, *Subcategories.keys ]
   end
 
-  # The item's generated name: the prefix and suffix around it, skipping a blank one
-  #   effect.title_for("Shortsword") # => "Prop Shortsword"
-  def title_for(item_name)
-    [ prefix, item_name, suffix ].compact_blank.join(" ")
+  # How often an effect with both a prefix and a suffix uses both, out of 1. The rest of the
+  # time it's a coin flip between them, so names stay short and one effect gets two names.
+  BOTH_CHANCE = 0.15
+
+  # The item's generated name. With only a prefix or only a suffix, that's the one used.
+  # With both, it's usually just one of them (half and half), and now and then both:
+  #   effect.title_for("Shortsword") # => "Prop Shortsword", "Shortsword of Theatrics",
+  #                                  #    or now and then "Prop Shortsword of Theatrics"
+  # `random` can be swapped out in tests.
+  def title_for(item_name, random: Random)
+    first, last = prefix.presence, suffix.presence
+    if first && last && random.rand >= BOTH_CHANCE
+      random.rand < 0.5 ? last = nil : first = nil
+    end
+    [ first, item_name, last ].compact.join(" ")
   end
 
   private

@@ -60,7 +60,7 @@ Every generated item is built from whole, hand-written sentences, not stitched-t
 |---|---|---|
 | **Base item** | Real SRD item, imported from the [D&D 5e API](https://5e-bits.github.io/docs/) | Lantern |
 | **Effect** | Hand-written, from the item's theme, for that kind of item | What the item does, in one sentence |
-| **Name words** | A prefix and/or suffix written with each effect | *Prop* … *of Theatrics* |
+| **Name words** | A prefix and/or suffix written with each effect; when it has both, a roll usually uses one, now and then both | *Prop* … or … *of Theatrics* |
 
 - **Themes** (Fire, Frost, Time, Luck, and more) live in [`backend/db/seeds/themes/`](backend/db/seeds/themes/), one file per theme (its README explains the format). Add or edit one there and re-run `bin/rails db:seed`.
 - **Categories are weighted** so the big ones don't crowd out the rest (half the library is adventuring gear).

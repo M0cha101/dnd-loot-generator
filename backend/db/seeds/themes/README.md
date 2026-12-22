@@ -6,6 +6,11 @@ this folder.
 Each generated item gets one **effect** (what the item does) from a theme, and the effect also
 **names** the item: its prefix goes before the item's name and its suffix goes after it.
 
+When an effect has both, each roll usually uses just one of them, half and half: *Prop Shortsword*
+or *Shortsword of Theatrics*. Now and then (15% of the time, `Effect::BOTH_CHANCE`) it uses both:
+*Prop Shortsword of Theatrics*. An effect with only one always uses that one, so leave the other
+blank if an effect should always be named one way.
+
 ## Format
 
 ```yaml
@@ -14,7 +19,7 @@ Silly:
     blade:
       - text: "The blade retracts into the handle on every hit like a stage prop"
         prefix: "Prop"            # "Prop Shortsword"
-        suffix: "of Theatrics"    # optional: "Prop Shortsword of Theatrics"
+        suffix: "of Theatrics"    # optional: "Shortsword of Theatrics", or now and then both
 ```
 
 - The top-level key is the theme's name, as it's stored in the database.

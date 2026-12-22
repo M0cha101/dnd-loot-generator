@@ -22,13 +22,13 @@ class ClassicItemGeneratorTest < ActiveSupport::TestCase
     assert_in_delta Time.current, effects(:never_used).reload.last_used_at, 5.seconds
   end
 
-  test "names the item with the picked effect's prefix and suffix" do
+  test "names the item with the picked effect's prefix and/or suffix" do
     Effect.delete_all
     themes(:fire).effects.create!(applies_to: "weapon", text: "Retracts like a stage prop", prefix: "Prop", suffix: "of Theatrics")
 
-    item = ClassicItemGenerator.new.call(count: 1).first
+    names = 20.times.map { ClassicItemGenerator.new(random: Random.new(_1)).call(count: 1).first[:name] }
 
-    assert_equal "Prop Longsword of Theatrics", item[:name]
+    assert_empty names - [ "Prop Longsword", "Longsword of Theatrics", "Prop Longsword of Theatrics" ]
   end
 
   test "only gives an item effects that apply to it, and leaves out items nothing fits" do
