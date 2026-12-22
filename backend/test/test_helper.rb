@@ -16,8 +16,8 @@ end
 
 module ActionDispatch
   class IntegrationTest
-    # Every test starts with no login or sign-up attempts counted against it
-    setup { ApplicationController::RATE_LIMIT_STORE.clear }
+    # Every test starts with no requests counted against the rate limits (config/initializers/rack_attack.rb)
+    setup { Rack::Attack.cache.store.clear }
 
     # Logs in through the real endpoint, so the session cookie is set for the requests that follow
     def sign_in_as(user, password: "password123")

@@ -1,8 +1,7 @@
 class SessionsController < ApplicationController
   skip_before_action :require_login, only: [:create, :destroy]
 
-  # At most 10 login attempts per 3 minutes from one IP address, so passwords can't be guessed quickly
-  rate_limit to: 10, within: 3.minutes, only: :create, store: RATE_LIMIT_STORE, with: -> { too_many_attempts }
+  # Login attempts are rate limited in config/initializers/rack_attack.rb
 
   # GET /session
   # Who is logged in, so a page reload stays logged in (401 if nobody is)

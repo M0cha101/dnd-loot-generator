@@ -1,8 +1,7 @@
 class UsersController < ApplicationController
   skip_before_action :require_login
 
-  # At most 5 new accounts per hour from one IP address, so accounts can't be made by the thousand
-  rate_limit to: 5, within: 1.hour, only: :create, store: RATE_LIMIT_STORE, with: -> { too_many_attempts }
+  # Sign-ups are rate limited in config/initializers/rack_attack.rb
 
   # POST /users  { user: { email, password } }
   # Creates the account and logs straight in

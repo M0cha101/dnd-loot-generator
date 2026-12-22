@@ -3,6 +3,10 @@ require "minitest/mock"
 
 # Rate limits on logging in and signing up, how long a login lasts, and sign-up edge cases
 class AuthLimitsTest < ActionDispatch::IntegrationTest
+  # Rack::Attack counts in fixed windows (each minute, 3 minutes, hour...). Start every test at the
+  # top of an hour, the start of all of them, so a burst of requests can't straddle two windows.
+  setup { travel_to Time.utc(2026, 1, 1, 12) }
+
   test "the 11th login attempt within 3 minutes is refused, even with the right password" do
     10.times do
       post "/api/session", params: { email: users(:one).email, password: "wrong-password" }, as: :json
