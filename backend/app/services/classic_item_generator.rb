@@ -19,7 +19,7 @@
 class ClassicItemGenerator
   DEFAULT_COUNT = 8
 
-  # Raised when no generatable item has a matching effect, e.g. while themes.yml has no effects yet
+  # Raised when no generatable item has a matching effect, e.g. while the theme files have no effects yet
   class NoEffectsError < StandardError
     def initialize(msg = "There's no loot to roll yet: no theme has any effects. Try again soon!")
       super

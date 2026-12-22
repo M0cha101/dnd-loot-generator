@@ -1,0 +1,40 @@
+# One theme. Format and allowed keys: README.md in this folder.
+# old theme prefixes, to pick from for effects: Lucky, Fortunate, Charmed, Blessed
+# old theme suffixes, to pick from for effects: of Fortune, of Second Chances, of the Lucky Break, of Beginner's Luck
+
+Luck:
+  effects:
+    any:
+      - text: "Works horrendously most of the time, works better than any alternative some of the time"
+        prefix: "Mostly Horrible"
+        suffix: "of the Jackpot"
+    # weapon
+    weapon: []
+    reach: []
+    thrown: []
+    heavy: []
+    ranged: []
+    blade: []
+    blunt: []
+    # armor
+    armor: []
+    light_armor: []
+    medium_armor: []
+    heavy_armor: []
+    shield: []
+    # tool
+    tool: []
+    artisan: []
+    instrument: []
+    game: []
+    kit: []
+    # gear
+    gear: []
+    light: []
+    container: []
+    focus: []
+    clothing: []
+    climbing: []
+    trap: []
+    camping: []
+    utility: []

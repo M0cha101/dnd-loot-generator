@@ -1,7 +1,7 @@
 # What a generated item does, e.g. "Sheds bright light for 10 feet when you speak its name".
 # Each effect belongs to a theme and says which items it fits (applies_to), so a lantern never
 # gets a weapon's effect. Its prefix and/or suffix name the item: "Prop" + "Shortsword".
-# Edited in db/seeds/themes.yml.
+# Edited in db/seeds/themes/ (one file per theme).
 # last_used_at is set when the generator picks it, so recently used effects can be skipped.
 class Effect < ApplicationRecord
   include LeastRecentlyUsed

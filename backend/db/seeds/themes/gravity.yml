@@ -1,0 +1,46 @@
+# One theme. Format and allowed keys: README.md in this folder.
+# old theme prefixes, to pick from for effects: Weightless, Heavy, Floating, Grounded
+# old theme suffixes, to pick from for effects: of Falling, of the Low Moon, of Weightlessness, of the Upside-Down
+
+Gravity:
+  effects:
+    any:
+      - text: "Any object pressed against it sticks as if welded, until you say the command word to release it"
+        prefix: "Sticky"
+        suffix: "of Magnetic Improvisation"
+    # weapon
+    weapon: []
+    reach: []
+    thrown: []
+    heavy:
+      - text: "Becomes impossibly heavy at sea level, and weightless on mountaintops"
+        prefix: "Lofty"
+        suffix: "of Thin Air"
+      - text: "Inconsistently heavy, flip a coin on each hit; heads it deals double damage, tails half"
+        prefix: "Half Heavy"
+        suffix: "of Inconsistency"
+    ranged: []
+    blade: []
+    blunt: []
+    # armor
+    armor: []
+    light_armor: []
+    medium_armor: []
+    heavy_armor: []
+    shield: []
+    # tool
+    tool: []
+    artisan: []
+    instrument: []
+    game: []
+    kit: []
+    # gear
+    gear: []
+    light: []
+    container: []
+    focus: []
+    clothing: []
+    climbing: []
+    trap: []
+    camping: []
+    utility: []

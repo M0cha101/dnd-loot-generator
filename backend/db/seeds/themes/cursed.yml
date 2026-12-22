@@ -1,0 +1,58 @@
+# One theme. Format and allowed keys: README.md in this folder.
+# old theme prefixes, to pick from for effects: Cursed, Hexed, Ominous, Ill-Fated
+# old theme suffixes, to pick from for effects: of Bad Omens, of the Witch's Grudge, of Regret, of the Broken Promise
+
+Cursed:
+  effects:
+    any:
+      - text: "Nearly impossible to break, but if it ever does, the user gets buck teeth and large ears for 1 week"
+        prefix: "Hare-ful"
+        suffix: "of the Hare"
+      - text: "Once a day, a random stranger becomes absolutely convinced it's theirs, that its owner stole it, and makes a scene about it"
+        prefix: "Disputed"
+        suffix: "of Stolen Goods"
+      - text: "Every so often it randomly locks in place midair and won't budge for a minute, no matter who's holding it or what it's attached to"
+        prefix: "Stubborn"
+        suffix: "of Bad Timing"
+      - text: "On a full moon, its owner polymorphs into a pig until sunrise"
+        prefix: "Moonstruck"
+        suffix: "of the Werepig"
+      - text: "If it's lost, sold or thrown away, it's back in your pack by morning"
+        prefix: "Returning"
+        suffix: "of No Escape"
+      - text: "Works incredibly well, but its owner becomes horrendously ugly whenever it's in use"
+        prefix: "Hideous"
+        suffix: "of Ruined Portraits"
+    # weapon
+    weapon: []
+    reach: []
+    thrown: []
+    heavy: []
+    ranged: []
+    blade: []
+    blunt: []
+    # armor
+    armor: []
+    light_armor: []
+    medium_armor: []
+    heavy_armor: []
+    shield: []
+    # tool
+    tool:
+      - text: "Works supernaturally well, but always has the texture its user would hate most: damp felt, sticky slime, nails-on-chalkboard grit, etc."
+        prefix: "Unpleasant"
+        suffix: "of Begrudging Excellence"
+    artisan: []
+    instrument: []
+    game: []
+    kit: []
+    # gear
+    gear: []
+    light: []
+    container: []
+    focus: []
+    clothing: []
+    climbing: []
+    trap: []
+    camping: []
+    utility: []

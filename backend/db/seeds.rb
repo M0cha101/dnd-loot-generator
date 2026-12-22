@@ -52,32 +52,55 @@ BaseItem.where.not(subcategory: nil).group(:category, :subcategory).count
 end
 puts "#{BaseItem.where(subcategory: nil).count} base items have no subcategory"
 
-# Themes for Classic generation, from db/seeds/themes.yml. Each theme has effects grouped by what
-# they apply to, and each effect brings its own prefix and/or suffix for the item's name.
-# The YAML file is the source of truth: anything in it is added or updated, and anything no longer
-# in it (a reworded effect, a removed theme) is deleted. Safe to re-run.
-themes = YAML.load_file(Rails.root.join("db/seeds/themes.yml"))
+# Themes for Classic generation, one file per theme in db/seeds/themes/ (see the README there).
+# Each theme has effects grouped by what they apply to, and each effect brings its own prefix
+# and/or suffix for the item's name. The files together are the source of truth: anything in them
+# is added or updated, and anything no longer in them (a reworded effect, a deleted theme file) is
+# deleted. Safe to re-run.
 EFFECT_FIELDS = %w[text prefix suffix].freeze
+theme_files = Dir[Rails.root.join("db/seeds/themes/*.yml")].sort
+# With no files at all every theme would be deleted, which is much more likely a mistake
+raise "No theme files found in db/seeds/themes/, so no themes or effects were changed" if theme_files.empty?
 
-# Check the whole file before changing anything, so a mistake can't half-apply it.
+# Check every file before changing anything, so a mistake can't half-apply them.
 # Every problem is listed at once, so they can all be fixed in one go.
 problems = []
+themes = {}     # theme name => { "effects" => { applies_to => [effect, ...] } }
+file_for = {}   # theme name => its file name, for error messages
+theme_files.each do |path|
+  file = File.basename(path)
+  contents = YAML.load_file(path)
+  unless contents.is_a?(Hash)
+    problems << "#{file}: should start with the theme's name, like Silly:"
+    next
+  end
+
+  contents.each do |name, parts|
+    if file_for[name]
+      problems << "#{file}: #{name} is already in #{file_for[name]}"
+      next
+    end
+    file_for[name] = file
+    themes[name] = parts || {} # a theme with nothing under it has no effects yet
+  end
+end
+
 themes.each do |name, parts|
+  file = file_for[name]
   effects = parts["effects"] || {}
-  unless effects.is_a?(Hash)
-    problems << "#{name}: effects must be grouped by applies_to (e.g. any: [...])"
+  unless parts.is_a?(Hash) && effects.is_a?(Hash)
+    problems << "#{file}: #{name}'s effects must be grouped by applies_to (e.g. any: [...])"
     next
   end
 
   unknown = effects.keys - Effect.applies_to_values
   if unknown.any?
-    problems << "#{name}: unknown effects key(s) #{unknown.join(', ')}. Allowed: " \
-                "#{Effect.applies_to_values.join(', ')} (subcategory keys come from subcategories.yml)"
+    problems << "#{file}: #{name} has unknown effects key(s) #{unknown.join(', ')} (see db/seeds/themes/README.md for the allowed keys)"
   end
 
   effects.each do |applies_to, entries|
     Array(entries).each do |entry|
-      where = "#{name} / #{applies_to}"
+      where = "#{file}: #{name} / #{applies_to}"
       unless entry.is_a?(Hash)
         problems << "#{where}: each effect needs text and a prefix or suffix, not just #{entry.inspect}"
         next
@@ -91,11 +114,11 @@ themes.each do |name, parts|
     end
   end
 end
-raise "themes.yml has #{problems.size} problem(s), so no themes or effects were changed (the steps above still ran):\n  " + problems.join("\n  ") if problems.any?
+raise "db/seeds/themes/ has #{problems.size} problem(s), so no themes or effects were changed (the steps above still ran):\n  " + problems.join("\n  ") if problems.any?
 
 themes.each do |name, parts|
   theme = Theme.find_or_create_by!(name: name)
-  effects = parts["effects"] || {}
+  effects = parts["effects"] || {} # a missing effects key, or a key with no value, means none
   wanted = effects.flat_map do |applies_to, entries|
     Array(entries).map do |entry|
       { applies_to: applies_to, text: entry["text"].strip,
@@ -113,11 +136,11 @@ themes.each do |name, parts|
   end
 end
 
-# Themes taken out of the YAML, along with their effects
+# Themes whose file was deleted, along with their effects
 Theme.where.not(name: themes.keys).destroy_all
 
 # Quirks from before themes (now effects with no theme) aren't used anymore
 Effect.where(theme_id: nil).delete_all
 
 puts "Seeded #{Theme.count} themes and #{Effect.count} effects"
-puts "No effects yet, so Generate will say there's no loot to roll. Add some in db/seeds/themes.yml." if Effect.none?
+puts "No effects yet, so Generate will say there's no loot to roll. Add some in db/seeds/themes/." if Effect.none?

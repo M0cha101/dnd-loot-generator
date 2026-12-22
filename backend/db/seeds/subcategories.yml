@@ -1,7 +1,7 @@
 # Subcategories for every item category: category key -> subcategory -> item names.
 # Category keys are weapon, armor, tool and gear (Adventuring Gear).
 #
-# Every subcategory key is also an applies_to key for effects in themes.yml, so keys must be
+# Every subcategory key is also an applies_to key for effects in themes/*.yml, so keys must be
 # unique across ALL categories (that's why armor uses light_armor, and gear keeps "light" for
 # light sources). Adding a subcategory here makes it a valid effects key there.
 #

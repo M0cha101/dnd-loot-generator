@@ -21,7 +21,7 @@ A loot tool for D&D Dungeon Masters. Generate one-of-a-kind items, browse the of
 
 ### Generate
 - One click rolls **eight new items** at once.
-- Each item is a real piece of gear from the SRD with a **theme** on top: the theme supplies the title words and one **effect** (what the item does), so everything on one item fits together.
+- Each item is a real piece of gear from the SRD with a **theme** on top: the theme supplies one **effect** (what the item does), and the effect names the item, so the name always matches what it does: *Prop Shortsword*.
 - Effects are written for the kind of item they go on, so a torch gets a torch's effect and a sword gets a weapon's.
 
 - Nothing is saved until you pick a folder. The last roll stays on the page while you look around the rest of the app.
@@ -59,14 +59,14 @@ Every generated item is built from whole, hand-written sentences, not stitched-t
 | Piece | Source | Example |
 |---|---|---|
 | **Base item** | Real SRD item, imported from the [D&D 5e API](https://5e-bits.github.io/docs/) | Lantern |
-| **Title words** | Hand-written, from the item's theme (optional) | *Smouldering* … *of Embers* |
 | **Effect** | Hand-written, from the item's theme, for that kind of item | What the item does, in one sentence |
+| **Name words** | A prefix and/or suffix written with each effect | *Prop* … *of Theatrics* |
 
-- **Themes** (Fire, Frost, Time, Luck, and more) live in [`backend/db/seeds/themes.yml`](backend/db/seeds/themes.yml). Add or edit one there and re-run `bin/rails db:seed`.
+- **Themes** (Fire, Frost, Time, Luck, and more) live in [`backend/db/seeds/themes/`](backend/db/seeds/themes/), one file per theme (its README explains the format). Add or edit one there and re-run `bin/rails db:seed`.
 - **Categories are weighted** so the big ones don't crowd out the rest (half the library is adventuring gear).
-- **Effects fit the item:** each effect says what it applies to: any item, a category (weapon, armor, tool, gear), or a kind of gear (light, container, focus, clothing, climbing, trap, camping, utility). Gear kinds are set in [`backend/db/seeds/gear_subcategories.yml`](backend/db/seeds/gear_subcategories.yml).
+- **Effects fit the item:** each effect says what it applies to: any item, a category (weapon, armor, tool, gear), or a subcategory (like reach weapons, heavy armor, instruments or light sources). Subcategories are set in [`backend/db/seeds/subcategories.yml`](backend/db/seeds/subcategories.yml).
 - **Some items are never rolled** (packs, potions, scrolls, plain supplies). They're listed in [`backend/db/seeds/non_generatable.yml`](backend/db/seeds/non_generatable.yml) and still show up in Browse.
-- **Least recently used first:** themes, title words and effects that were used recently go to the back of the line, so repeats are rare.
+- **Least recently used first:** themes and effects that were used recently go to the back of the line, so repeats are rare.
 
 ## Data Model
 
@@ -77,8 +77,7 @@ Every generated item is built from whole, hand-written sentences, not stitched-t
 | `items` | Saved loot | `folder_id`, `name`, `description`, `item_type`, `source` (`official`, `classic`, `custom`) |
 | `base_items` | The SRD equipment library, used by Browse and Generate | `name`, `category`, `subcategory`, `generatable`, `srd_index` |
 | `themes` | Moods for generated items | `name`, `last_used_at` |
-| `title_parts` | A theme's title words | `theme_id`, `kind` (`prefix` or `suffix`), `text`, `last_used_at` |
-| `effects` | What a theme's items can do | `theme_id`, `applies_to`, `text`, `last_used_at` |
+| `effects` | What a theme's items can do, and the words that name them | `theme_id`, `applies_to`, `text`, `prefix`, `suffix`, `last_used_at` |
 
 Saving makes a copy of an item, so it can be edited freely without affecting anything else. Generated items are stored with the source `classic` and shown as **Generated**.
 
@@ -149,7 +148,7 @@ loot-generator/
 ├── backend/                  # Rails API (in production, it serves the built Vue app too)
 │   ├── app/controllers/      # sessions, users, folders, items, base items, generate
 │   ├── app/services/         # loot generators, the 5e API importer
-│   └── db/seeds/themes.yml   # every theme's title words and effects
+│   └── db/seeds/themes/      # one file per theme: its effects, with the words that name each item
 └── frontend/                 # Vue app
     ├── src/pages/            # Login, Generate, Browse, Create, Saved
     ├── src/stores/           # Pinia stores (auth, folders, generate, library)

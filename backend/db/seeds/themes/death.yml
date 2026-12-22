@@ -1,0 +1,52 @@
+# One theme. Format and allowed keys: README.md in this folder.
+# old theme prefixes, to pick from for effects: Deathly, Bone-White, Grim, Rotting, Deadly
+# old theme suffixes, to pick from for effects: of the Grave, of the Reaper, of Last Breaths, of the Restless Dead
+
+Death:
+  effects:
+    any:
+      - text: "Once a day, its owner can cast Speak with Dead without using a spell slot"
+        prefix: "Gravespeaking"
+        suffix: "of Unfinished Business"
+      - text: "Once ever, for 5 rounds, its owner keeps fighting even below 0 hit points and damage counts into the negatives, and if they're still negative when it ends, they die instantly"
+        prefix: "Undying"
+        suffix: "of Borrowed Time"
+      - text: "Once a day, it raises a small animal skeleton that follows simple orders until sunrise"
+        prefix: "Bone-Tailed"
+        suffix: "of the Pet Cemetary"
+      - text: "Once ever, its owner can summon a skeletal ferryman, who silently carries them and their companions across any body of water in an instant"
+        prefix: "Drifting"
+        suffix: "of the Dead Ferryman"
+      - text: "Turns ice cold when its owner is in mortal danger, but never reveals what the danger is or where it's coming from"
+        prefix: "Foreboding"
+        suffix: "of Impending Doom"
+    # weapon
+    weapon: []
+    reach: []
+    thrown: []
+    heavy: []
+    ranged: []
+    blade: []
+    blunt: []
+    # armor
+    armor: []
+    light_armor: []
+    medium_armor: []
+    heavy_armor: []
+    shield: []
+    # tool
+    tool: []
+    artisan: []
+    instrument: []
+    game: []
+    kit: []
+    # gear
+    gear: []
+    light: []
+    container: []
+    focus: []
+    clothing: []
+    climbing: []
+    trap: []
+    camping: []
+    utility: []

@@ -1,0 +1,58 @@
+# One theme. Format and allowed keys: README.md in this folder.
+# old theme prefixes, to pick from for effects: Chaotic, Unstable, Erratic, Volatile
+# old theme suffixes, to pick from for effects: of Chaos, of Wild Magic, of Uncertain Outcomes, of the Coin Flip
+
+Chaos:
+  effects:
+    any:
+      - text: "Once a day, its owner can make all nearby kitchenware fly around at random, getting faster every few seconds until someone shouts 'ENOUGH'"
+        prefix: "Kitchen-Wrecking"
+        suffix: "of the Angry Chef"
+      - text: "On days of the month that are a prime number, all nearby animals go into a frenzy around its owner"
+        prefix: "Prime"
+        suffix: "of the Indivisible"
+      - text: "Once a day, for 30 seconds, random things sprout from the ground around its owner; roll a d6 for each one's size, from Tiny (1) to Gargantuan (6)"
+        prefix: "Sprouting"
+        suffix: "of Chaotic Landscaping"
+      - text: "Once a day, its owner can spin 1d6 random creatures within 30 feet to face random directions"
+        prefix: "Dizzying"
+        suffix: "of Spinning"
+      - text: "Once a day, its owner can gain a bloodhound's sense of smell for 1 hour, but 1d100 of a random Tiny creature appear around them"
+        prefix: "Keen-Nosed"
+        suffix: "of Surprise Critters"
+    # weapon
+    weapon: []
+    reach: []
+    thrown: []
+    heavy: []
+    ranged: []
+    blade: []
+    blunt: []
+    # armor
+    armor: []
+    light_armor: []
+    medium_armor: []
+    heavy_armor: []
+    shield: []
+    # tool
+    tool: []
+    artisan: []
+    instrument: []
+    game: []
+    kit: []
+    # gear
+    gear: []
+    light: []
+    container: []
+    focus: []
+    clothing:
+      - text: "Keeps its wearer perfectly comfortable in any weather, but turns into a random outfit every morning"
+        prefix: "Ever-Changing"
+        suffix: "of Dynamic Style"
+    climbing: []
+    trap:
+      - text: "Instead of holding whoever sets it off, it teleports them to a random spot within 100 feet"
+        prefix: "Misplacing"
+        suffix: "of Elsewhere"
+    camping: []
+    utility: []

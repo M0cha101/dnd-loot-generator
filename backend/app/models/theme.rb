@@ -1,6 +1,6 @@
 # A mood for Classic items, e.g. "Fire" or "Time". Each theme has its own effects, and each
 # effect brings the words for the item's name, so everything on one generated item matches.
-# Edited in db/seeds/themes.yml.
+# Edited in db/seeds/themes/ (one file per theme).
 class Theme < ApplicationRecord
   include LeastRecentlyUsed
 

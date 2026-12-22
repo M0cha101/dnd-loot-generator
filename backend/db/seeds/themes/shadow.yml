@@ -1,0 +1,40 @@
+# One theme. Format and allowed keys: README.md in this folder.
+# old theme prefixes, to pick from for effects: Shadowed, Veiled, Midnight
+# old theme suffixes, to pick from for effects: of Shadows, of the Unseen, of Whispers, of the New Moon
+
+Shadow:
+  effects:
+    any:
+      - text: "Once ever, its owner can snuff out every light within 1 mile by holding on to it for 1 minute, slowly going blind as it charges and their sight returns after 1 hour"
+        prefix: "Snuffing"
+        suffix: "of the Blackout"
+    # weapon
+    weapon: []
+    reach: []
+    thrown: []
+    heavy: []
+    ranged: []
+    blade: []
+    blunt: []
+    # armor
+    armor: []
+    light_armor: []
+    medium_armor: []
+    heavy_armor: []
+    shield: []
+    # tool
+    tool: []
+    artisan: []
+    instrument: []
+    game: []
+    kit: []
+    # gear
+    gear: []
+    light: []
+    container: []
+    focus: []
+    clothing: []
+    climbing: []
+    trap: []
+    camping: []
+    utility: []
