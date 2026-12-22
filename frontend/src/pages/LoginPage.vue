@@ -14,11 +14,10 @@
 
       <div class="hero">
         <div class="hero-text">
-          <h1>Loot with a story, rolled in one click.</h1>
+          <h1>Loot your players will actually remember.</h1>
           <p>
-            Ready-made loot for Dungeon Masters to hand out at the table. Stop giving out another
-            plain longsword: roll up gear with a name and an effect to match, then keep the best
-            finds in folders for your next session.
+            Strange magic items for tables that run on rule of cool. You get the item and what it
+            does. You decide the stats.
           </p>
         </div>
         <div class="hero-chest" aria-hidden="true">
@@ -41,20 +40,20 @@
               preload="none"
               muted
               playsinline
-              aria-label="A 90-second tour of Loot Generator: rolling loot, saving it to a folder, making a new folder, searching the item library, creating your own item, and switching on dark mode"
+              aria-label="A one-minute tour of Loot Generator: rolling loot, saving an item to a folder, creating your own item, and searching the equipment list"
             />
             <button
               v-if="!tourStarted"
               type="button"
               class="tour-play"
-              aria-label="Play the 90-second tour"
+              aria-label="Play the one-minute tour"
               @click="playTour"
             >
               <i class="pi pi-play" aria-hidden="true" />
             </button>
           </div>
           <figcaption v-if="!tourStarted" class="tour-caption">
-            90-second tour: roll, save, organize
+            One-minute tour: roll, save, create
           </figcaption>
         </figure>
 
@@ -209,7 +208,7 @@ const tourStarted = ref(false) // until then, our own big play button covers the
 const steps = [
   {
     title: 'Roll',
-    text: 'Eight items at once. Each is real gear with a themed name and an effect to match.',
+    text: 'Eight items at once. Each is ordinary gear with one effect, and a name that comes from it.',
   },
   {
     title: 'Keep the good ones',

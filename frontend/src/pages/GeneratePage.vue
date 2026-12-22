@@ -142,7 +142,7 @@ const ghostCards = [
 const modeDescription = computed(() =>
   mode.value === 'ai'
     ? 'Live AI invents brand new items, each with its own quirk and history.'
-    : 'Each item is a piece of gear with its own effect.',
+    : 'Roll 8 items that do something fun. You decide the stats.',
 )
 
 // *********** Methods *******************

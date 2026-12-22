@@ -28,7 +28,7 @@
           />
           <div class="tip">
             <i class="pi pi-lightbulb" aria-hidden="true" />
-            <span>Good loot has a hook: what it does, a quirk or a catch, and a hint of where it came from.</span>
+            <span>Good loot does one fun thing. Say what it does, and decide the stats when it comes up.</span>
           </div>
         </div>
       </div>

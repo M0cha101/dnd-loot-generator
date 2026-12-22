@@ -1,0 +1,13 @@
+{
+  "name": "loot-generator-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "npm install && playwright install chromium",
+    "record": "node record-demo.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "playwright": "^1.50.0"
+  }
+}
