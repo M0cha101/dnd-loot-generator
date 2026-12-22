@@ -36,5 +36,7 @@ Infinite:
         prefix: "Endless"
         suffix: "of Icarus"
     trap: []
-    camping: []
+    camping:
+      - text: "The space inside it is as big as its owner wants, but it never looks any bigger from the outside"
+        prefix: "Roomy"
     utility: []
