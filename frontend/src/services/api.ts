@@ -13,6 +13,18 @@ export class ApiError extends Error {
   }
 }
 
+// What to tell the person when a request fails: the backend's own explanation when it sent one
+// (a reached limit, "slow down", "no loot to roll yet"...), otherwise the fallback.
+// The backend sends either { error: "..." } or validation errors like { base: ["..."] }.
+export function errorMessage(error: unknown, fallback: string): string {
+  if (!(error instanceof ApiError)) return fallback
+  const data = (error.data ?? {}) as { error?: unknown; base?: unknown }
+  if (typeof data.error === 'string') return data.error
+  if (Array.isArray(data.base) && typeof data.base[0] === 'string') return data.base[0]
+  if (error.status === 429) return "You're going a bit fast. Wait a minute and try again."
+  return fallback
+}
+
 // Called when a request comes back 401 (the login ran out or was ended elsewhere).
 // The auth store sets this, so this file doesn't need to know about stores or the router.
 let onUnauthorized: (() => void) | null = null

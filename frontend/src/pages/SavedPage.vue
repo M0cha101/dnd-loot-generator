@@ -21,6 +21,7 @@
               v-if="isRenaming"
               v-model="editName"
               v-focus-select
+              :maxlength="MAX_LENGTH.folderName"
               class="rename-input"
               aria-label="Folder name"
               @keydown.enter="saveRename"
@@ -110,6 +111,8 @@ import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
+import { errorMessage } from '@/services/api'
+import { MAX_LENGTH } from '@/config'
 import type { Item } from '@/types/item'
 
 // *********** Load Stores ***************
@@ -197,6 +200,7 @@ async function createFolder() {
     const newFolder = await folderStore.add()
     router.push(`/saved/${newFolder.id}`)
   } catch (error) {
+    toast.add({ severity: 'error', summary: 'New folder failed', detail: errorMessage(error, 'Could not create the folder.'), life: 4000 })
     console.error('Error adding folder:', error)
   }
 }
@@ -213,6 +217,7 @@ async function saveRename() {
   try {
     await folderStore.rename(folder.value, editName.value.trim())
   } catch (error) {
+    toast.add({ severity: 'error', summary: 'Rename failed', detail: errorMessage(error, 'Could not rename the folder.'), life: 4000 })
     console.error('Error renaming folder:', error)
   }
 }

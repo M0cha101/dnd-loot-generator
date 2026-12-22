@@ -90,6 +90,7 @@
                 id="login-email"
                 v-model="email"
                 type="email"
+                :maxlength="MAX_LENGTH.email"
                 autocomplete="email"
                 placeholder="you@example.com"
                 :invalid="!!errors.email"
@@ -171,6 +172,7 @@
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError } from '@/services/api'
+import { MAX_LENGTH } from '@/config'
 import logoUrl from '@/assets/logo-chest.png'
 
 // *********** Load Stores ***************

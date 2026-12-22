@@ -4,23 +4,24 @@
       <div class="form-body">
         <div class="field">
           <label for="item-name">Name</label>
-          <InputText id="item-name" v-model="form.name" placeholder="Cloak of Whispers" fluid />
+          <InputText id="item-name" v-model="form.name" :maxlength="MAX_LENGTH.itemName" placeholder="Cloak of Whispers" fluid />
         </div>
 
         <div class="field">
           <label for="item-type">Type</label>
-          <InputText id="item-type" v-model="form.item_type" placeholder="Pick one below or type your own" fluid />
+          <InputText id="item-type" v-model="form.item_type" :maxlength="MAX_LENGTH.itemType" placeholder="Pick one below or type your own" fluid />
           <TypeChips v-model="form.item_type" />
         </div>
 
         <div class="field">
           <div class="label-row">
             <label for="item-description">Description</label>
-            <span class="char-count">{{ descriptionLength }} characters</span>
+            <span class="char-count">{{ descriptionLength }} / {{ MAX_LENGTH.description }} characters</span>
           </div>
           <Textarea
             id="item-description"
             v-model="form.description"
+            :maxlength="MAX_LENGTH.description"
             placeholder="What does it do, and what's the catch?"
             rows="6"
             autoResize
@@ -67,6 +68,7 @@ import type { Item, ItemCardData } from '@/types/item'
 import Button from 'primevue/button'
 import InputText from 'primevue/inputtext'
 import Textarea from 'primevue/textarea'
+import { MAX_LENGTH } from '@/config'
 import ItemCard from '@/components/ItemCard.vue'
 import TypeChips from '@/components/TypeChips.vue'
 import SaveToFoldersPopover from '@/components/SaveToFoldersPopover.vue'

@@ -10,18 +10,18 @@
     <form class="edit-form" @submit.prevent="save">
       <div class="field">
         <label for="edit-name">Name</label>
-        <InputText id="edit-name" v-model="form.name" fluid />
+        <InputText id="edit-name" v-model="form.name" :maxlength="MAX_LENGTH.itemName" fluid />
       </div>
 
       <div class="field">
         <label for="edit-type">Type</label>
-        <InputText id="edit-type" v-model="form.item_type" fluid />
+        <InputText id="edit-type" v-model="form.item_type" :maxlength="MAX_LENGTH.itemType" fluid />
         <TypeChips v-model="form.item_type" />
       </div>
 
       <div class="field">
         <label for="edit-description">Description</label>
-        <Textarea id="edit-description" v-model="form.description" rows="5" autoResize fluid />
+        <Textarea id="edit-description" v-model="form.description" :maxlength="MAX_LENGTH.description" rows="5" autoResize fluid />
       </div>
     </form>
 
@@ -36,6 +36,8 @@
 // *********** Load Libraries ************
 import { ref, computed } from 'vue'
 import { useToast } from 'primevue/usetoast'
+import { errorMessage } from '@/services/api'
+import { MAX_LENGTH } from '@/config'
 import type { Item } from '@/types/item'
 
 // *********** Load Stores ***************
@@ -96,7 +98,7 @@ async function save() {
     toast.add({ severity: 'success', summary: 'Saved', detail: `${trimmed.value.name} updated`, life: 2500 })
     visible.value = false
   } catch (error) {
-    toast.add({ severity: 'error', summary: 'Save failed', detail: 'Could not save your changes.', life: 3000 })
+    toast.add({ severity: 'error', summary: 'Save failed', detail: errorMessage(error, 'Could not save your changes.'), life: 4000 })
     console.error('Error updating item:', error)
   } finally {
     saving.value = false

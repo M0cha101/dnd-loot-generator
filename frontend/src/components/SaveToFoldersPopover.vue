@@ -28,6 +28,7 @@ import { ref } from 'vue'
 import { useToast } from 'primevue/usetoast'
 import type { Folder } from '@/types/folder'
 import type { ItemCardData } from '@/types/item'
+import { errorMessage } from '@/services/api'
 
 // *********** Load Services *************
 import { createItem } from '@/services/itemService'
@@ -79,7 +80,7 @@ async function saveToSelectedFolders() {
     popover.value.hide()
     emit('saved', toSave)
   } catch (error) {
-    toast.add({ severity: 'error', summary: 'Save failed', detail: 'Could not save the item.', life: 3000 })
+    toast.add({ severity: 'error', summary: 'Save failed', detail: errorMessage(error, 'Could not save the item.'), life: 4000 })
     console.error(error)
   }
 }
