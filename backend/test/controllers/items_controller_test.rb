@@ -89,6 +89,30 @@ class ItemsControllerTest < ActionDispatch::IntegrationTest
     assert_equal ["isn't allowed"], response.parsed_body["source"]
   end
 
+  test "an item past the limit isn't saved, and the others are untouched" do
+    user_items = Item.joins(:folder).where(folders: { user_id: users(:one).id })
+    room = Item::MAX_PER_USER - user_items.count
+    Item.insert_all(room.times.map { |n| { folder_id: folders(:two).id, name: "Filler #{n}", source: "custom" } })
+    before = user_items.order(:id).pluck(:id, :name)
+
+    post "/api/folders/#{folders(:one).id}/items", params: { item: { name: "One too many", source: "custom" } }, as: :json
+
+    assert_response :unprocessable_entity
+    assert_match "limit of #{Item::MAX_PER_USER} saved items", response.parsed_body["base"].first
+    assert_equal before, user_items.order(:id).pluck(:id, :name)
+  end
+
+  test "editing an item still works at the limit" do
+    room = Item::MAX_PER_USER - Item.joins(:folder).where(folders: { user_id: users(:one).id }).count
+    Item.insert_all(room.times.map { |n| { folder_id: folders(:two).id, name: "Filler #{n}", source: "custom" } })
+    item = folders(:one).items.first
+
+    patch "/api/items/#{item.id}", params: { item: { name: "Renamed" } }, as: :json
+
+    assert_response :success
+    assert_equal "Renamed", item.reload.name
+  end
+
   test "an item needs a name, and nothing can be too long" do
     folder_items = "/api/folders/#{folders(:one).id}/items"
 

@@ -36,6 +36,27 @@ class FoldersControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "a folder past the limit isn't created, and the others are untouched" do
+    user = users(:one)
+    rows = (user.folders.count...Folder::MAX_PER_USER).map { |n| { user_id: user.id, name: "Filler #{n}", position: n } }
+    Folder.insert_all(rows)
+    before = user.folders.order(:id).pluck(:id, :name)
+
+    post "/api/folders", params: { folder: { name: "One too many" } }, as: :json
+
+    assert_response :unprocessable_entity
+    assert_match "limit of #{Folder::MAX_PER_USER} folders", response.parsed_body["base"].first
+    assert_equal before, user.folders.order(:id).pluck(:id, :name)
+  end
+
+  test "the folder limit is per person" do
+    rows = Folder::MAX_PER_USER.times.map { |n| { user_id: users(:two).id, name: "Filler #{n}" } }
+    Folder.insert_all(rows)
+
+    post "/api/folders", params: { folder: { name: "Still fine" } }, as: :json
+    assert_response :created
+  end
+
   test "folder names can't be longer than 50 characters" do
     post "/api/folders", params: { folder: { name: "x" * 51 } }, as: :json
     assert_response :unprocessable_entity
