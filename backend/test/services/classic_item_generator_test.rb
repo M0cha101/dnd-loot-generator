@@ -90,4 +90,54 @@ class ClassicItemGeneratorTest < ActiveSupport::TestCase
     assert items.none? { |i| i[:name].include?("Potion of Healing") }
     assert items.none? { |i| i[:item_type] == "adventuring-gear" } # the potion is the only gear fixture
   end
+
+  # Own vs "any" effects. Only the Longsword (a weapon with no subcategory) can come up in these.
+  def weapons_only(random: Random)
+    ClassicItemGenerator.new(category_weights: { "weapons" => 1, "armor" => 0 }, random: random)
+  end
+
+  def create_effects(theme, applies_to, count)
+    count.times { |n| theme.effects.create!(applies_to: applies_to, text: "#{applies_to.capitalize} #{n}", prefix: "P") }
+  end
+
+  test "an item with enough own effects gets one about OWN_EFFECT_CHANCE of the time" do
+    Effect.delete_all
+    create_effects(themes(:fire), "weapon", ClassicItemGenerator::MIN_OWN_EFFECTS)
+    create_effects(Theme.create!(name: "Frost"), "any", 3)
+
+    picks = 200.times.map { |seed| weapons_only(random: Random.new(seed)).call(count: 1).first[:description] }
+    own_share = picks.count { |d| d.start_with?("Weapon") } / picks.size.to_f
+
+    assert_in_delta ClassicItemGenerator::OWN_EFFECT_CHANCE, own_share, 0.07
+  end
+
+  test "an item with too few own effects picks from its own and any effects together" do
+    Effect.delete_all
+    create_effects(themes(:fire), "weapon", ClassicItemGenerator::MIN_OWN_EFFECTS - 1)
+    create_effects(themes(:fire), "any", 4)
+
+    # One theme, so least recently used goes through every effect once before repeating
+    picks = Effect.count.times.map do
+      travel 1.second # make each pick's timestamp distinct
+      weapons_only.call(count: 1).first[:description]
+    end
+
+    assert_equal Effect.pluck(:text).map { |t| "#{t}." }.sort, picks.sort
+  end
+
+  test "an item with only any effects gets one" do
+    Effect.delete_all
+    create_effects(themes(:fire), "any", 1)
+
+    assert_equal "Any 0.", weapons_only.call(count: 1).first[:description]
+  end
+
+  test "an item that rolls any but has no any effects gets an own one" do
+    Effect.delete_all
+    create_effects(themes(:fire), "weapon", ClassicItemGenerator::MIN_OWN_EFFECTS)
+    always_any = Random.new(1)
+    def always_any.rand(*args) = args.empty? ? 0.99 : super
+
+    assert_match(/\AWeapon/, weapons_only(random: always_any).call(count: 1).first[:description])
+  end
 end

@@ -19,7 +19,7 @@ Chaos:
         suffix: "of Spinning"
       - text: "Once a day, its owner can gain a bloodhound's sense of smell for 1 hour, but 1d100 of a random Tiny creature appear around them"
         prefix:
-        suffix: "of Surprise Critters"
+        suffix: "of Surprise Little Ones"
     # weapon
     weapon: []
     reach: []

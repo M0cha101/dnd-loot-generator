@@ -14,10 +14,20 @@
 # BaseItem#effect_keys (its category key, its subcategory, or "any"). Items no effect fits
 # are left out of the roll, and if nothing fits at all, call raises NoEffectsError.
 #
+# Items mostly get effects made for their own kind: an item with at least MIN_OWN_EFFECTS effects
+# for its category or subcategory takes one of those OWN_EFFECT_CHANCE of the time, and an "any"
+# effect the rest. With fewer, it picks from its own and "any" effects together, so it doesn't
+# repeat the same one or two. If the rolled group is empty, the other one is used.
+#
 # Themes and effects are both taken least recently used first,
 # so a roll of 8 gets 8 different themes (when there are enough) and repeats are rare.
 class ClassicItemGenerator
   DEFAULT_COUNT = 8
+
+  # How often (out of 1) an item with enough effects of its own gets one of them instead of an "any" effect
+  OWN_EFFECT_CHANCE = 0.8
+  # Below this many own effects, an item picks from its own and "any" effects together
+  MIN_OWN_EFFECTS = 3
 
   # Raised when no generatable item has a matching effect, e.g. while the theme files have no effects yet
   class NoEffectsError < StandardError
@@ -48,9 +58,10 @@ class ClassicItemGenerator
 
     used_theme_ids = []
     base_items.map do |base_item|
-      theme = pick_theme(base_item.effect_keys, used_theme_ids)
+      keys = pick_effect_keys(base_item)
+      theme = pick_theme(keys, used_theme_ids)
       used_theme_ids << theme.id
-      themed_item(base_item, theme)
+      themed_item(base_item, theme, keys)
     end
   end
 
@@ -93,6 +104,17 @@ class ClassicItemGenerator
     BaseItem.generatable.select { |base_item| base_item.effect_keys.intersect?(keys) }
   end
 
+  # Which applies_to keys this item's effect comes from this time: its own (category and
+  # subcategory) or "any", as described at the top. Always keys with at least one effect, because
+  # pick_base_items only picks items that have one.
+  def pick_effect_keys(base_item)
+    own = base_item.effect_keys - [ "any" ]
+    return base_item.effect_keys if Effect.where(applies_to: own).count < MIN_OWN_EFFECTS
+
+    rolled, other = @random.rand < OWN_EFFECT_CHANCE ? [ own, [ "any" ] ] : [ [ "any" ], own ]
+    Effect.exists?(applies_to: rolled) ? rolled : other
+  end
+
   # The least recently used theme with an effect for these keys, preferring one this roll
   # hasn't used yet. Every picked item has one, because pick_base_items checked.
   def pick_theme(keys, used_theme_ids)
@@ -101,8 +123,8 @@ class ClassicItemGenerator
       themes.take_least_recently_used.first
   end
 
-  def themed_item(base_item, theme)
-    effect = theme.effects.where(applies_to: base_item.effect_keys).take_least_recently_used.first
+  def themed_item(base_item, theme, keys)
+    effect = theme.effects.where(applies_to: keys).take_least_recently_used.first
 
     {
       name: effect.title_for(base_item.name, random: @random),
