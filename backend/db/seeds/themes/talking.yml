@@ -37,4 +37,7 @@ Talking:
     climbing: []
     trap: []
     camping: []
-    utility: []
+    utility:
+      - text: "Won't work until its owner listens to a piece of gossip, which is always true but rarely useful"
+        prefix: "Gossiping"
+        suffix: "of Loose Lips"

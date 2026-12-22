@@ -31,7 +31,13 @@ Shadow:
       - text: "Once ever, its owner can snuff out every light within 1 mile by holding on to it for 1 minute, slowly going blind as it charges and their sight returns after 1 hour"
         prefix: "Snuffing"
         suffix: "of the Blackout"
-    container: []
+      - text: "While it's lit, anyone within 10 feet can't be seen, heard or smelled by those outside until one of them is touched, but its glow still lights up the room like a fire that isn't there"
+        prefix: "Concealing"
+        suffix: "of the Empty Glow"
+    container:
+      - text: "No sound can escape from inside it, but anything in there can still be heard from the inside"
+        prefix: "Hushed"
+        suffix: "of Silence"
     focus:
       - text: "Once ever, its owner can snuff out every light within 1 mile by holding on to it for 1 minute, slowly going blind as it charges and their sight returns after 1 hour"
         prefix: "Snuffing"
@@ -40,4 +46,7 @@ Shadow:
     climbing: []
     trap: []
     camping: []
-    utility: []
+    utility:
+      - text: "Completely invisible to everyone except its owner"
+        prefix: "Unseen"
+        suffix: "of Empty Hands"

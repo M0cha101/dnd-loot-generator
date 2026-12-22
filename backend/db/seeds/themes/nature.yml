@@ -28,7 +28,10 @@ Nature:
     # gear
     gear: []
     light: []
-    container: []
+    container:
+      - text: "Drop in a seed and some gold, and it instantly grows into a full plant; the more gold, the bigger it gets"
+        prefix: "Fertile"
+        suffix: "of Golden Roots"
     focus: []
     clothing: []
     climbing: []

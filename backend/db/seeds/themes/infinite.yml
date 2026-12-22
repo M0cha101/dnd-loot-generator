@@ -31,7 +31,10 @@ Infinite:
     container: []
     focus: []
     clothing: []
-    climbing: []
+    climbing:
+      - text: "Its owner can climb any height with it and never run out, but they gain 1 level of exhaustion for every 50 feet they climb"
+        prefix: "Endless"
+        suffix: "of Icarus"
     trap: []
     camping: []
     utility: []

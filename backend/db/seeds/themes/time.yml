@@ -32,6 +32,9 @@ Time:
     focus: []
     clothing: []
     climbing: []
-    trap: []
+    trap:
+      - text: "Anyone besides its owner who touches it has their mind thrown 6 seconds into the future, while their body carries on without them"
+        prefix: "Sleepwalking"
+        suffix: "of Lost Time"
     camping: []
     utility: []

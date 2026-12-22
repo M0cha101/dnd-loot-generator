@@ -46,6 +46,8 @@ Fire:
       - text: "Soaks up heat from the sun all day, which its owner can release slowly as warmth through the night or all at once in a scorching burst"
         prefix: "Sun-Soaked"
         suffix: "of Stored Sunlight"
+      - text: "Looking through the shimmering air above its flame shows the heat of everything on the other side, but anything cold doesn't show up at all"
+        suffix: "of Warm Blood"
     container: []
     focus:
       - text: "Heats up when anyone touching it tells a lie, and burns them if they keep going"

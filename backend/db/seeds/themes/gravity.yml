@@ -13,7 +13,7 @@ Gravity:
       - text: "Becomes impossibly heavy at sea level, and weightless on mountaintops"
         prefix: "Lofty"
         suffix: "of Thin Air"
-      - text: "Inconsistently heavy, flip a coin on each hit; heads it deals double damage, tails half"
+      - text: "Inconsistently heavy: flip a coin on each hit; heads it deals double damage, tails half"
         prefix: "Half Heavy"
         suffix: "of Inconsistency"
     ranged: []
@@ -47,6 +47,9 @@ Gravity:
     focus: []
     clothing: []
     climbing: []
-    trap: []
+    trap:
+      - text: "Anyone besides its owner who touches it becomes completely weightless for 1 minute, drifting wherever their last movement sends them"
+        prefix: "Untethering"
+        suffix: "of Weightlessness"
     camping: []
     utility: []

@@ -32,13 +32,12 @@ Silly:
     thrown:
       - text: "Makes an overly dramatic WHOOOOSH sound when thrown, like a cartoon"
         prefix: "Too Loud"
-        suffix: "of 'Why the hell is it so loud?'"
     heavy: []
       # - text:
       #   prefix:
       #   suffix:
     ranged:
-      - text: "Doesn't need arrows or bolts, it fires whatever its owner loads into it, though some things work better than others"
+      - text: "Doesn't need arrows or bolts: it fires whatever its owner loads into it, though some things work better than others"
         prefix:
         suffix: "of Improvisation"
     blade:
@@ -74,7 +73,7 @@ Silly:
       #   suffix:
     artisan: []
     instrument:
-      - text: "Instead of music coming out, there is a switch to blast freezing or scalding water out of it"
+      - text: "Instead of playing music, it has a switch that blasts freezing or scalding water"
         prefix: "Hydrant"
         suffix: "of Soaking"
     game: []
@@ -94,4 +93,7 @@ Silly:
     climbing: []
     trap: []
     camping: []
-    utility: []
+    utility:
+      - text: "Useless for its real job, but works figuratively: a shovel digs up dirt on people, a crowbar pries into their business, a mirror makes them reflect, etc."
+        prefix: "Figurative"
+        suffix: "of Double Meanings"

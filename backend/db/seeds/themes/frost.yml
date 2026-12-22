@@ -28,7 +28,10 @@ Frost:
     # gear
     gear: []
     light: []
-    container: []
+    container:
+      - text: "Any liquid poured into it freezes solid instantly, and stays frozen until it's taken out"
+        prefix: "Flash-Freezing"
+        suffix: "of Cold Storage"
     focus: []
     clothing: []
     climbing: []

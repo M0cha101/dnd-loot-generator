@@ -17,7 +17,7 @@ Chaos:
       - text: "Once a day, its owner can spin 1d6 random creatures within 30 feet to face random directions"
         prefix: "Dizzying"
         suffix: "of Spinning"
-      - text: "Once a day, its owner can gain a bloodhound's sense of smell for 1 hour, but 1d100 of a random Tiny creature appear around them"
+      - text: "Once a day, its owner can gain a bloodhound's sense of smell for 1 hour, but 1d100 Tiny creatures of a random kind appear around them"
         prefix:
         suffix: "of Surprise Little Ones"
     # weapon

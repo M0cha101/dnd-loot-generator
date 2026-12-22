@@ -42,5 +42,8 @@ Luck:
     clothing: []
     climbing: []
     trap: []
-    camping: []
+    camping:
+      - text: "Whoever sleeps in it is impossibly lucky until they wake up: arrows miss, attackers trip, and falling trees land right beside them"
+        prefix: "Fortune-Kissed"
+        suffix: "of the Lucky Dreamer"
     utility: []
