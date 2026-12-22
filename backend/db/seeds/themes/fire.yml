@@ -4,16 +4,7 @@
 
 Fire:
   effects:
-    any:
-      - text: "While active, its owner is immune to fire but loses all of their senses: sight, hearing, touch, taste and smell"
-        prefix: "Numbing"
-        suffix: "of Burning Silence"
-      - text: "Keeps its owner warm in any cold for as long as they want, but afterward they freeze for just as long, and the longer they used it, the worse the cold gets"
-        prefix:
-        suffix: "of Heat Debt"
-      - text: "Once ever, its owner can set one thing up to the size of a wagon ablaze, even if it could never normally burn: a stone door, a suit of armor, a block of ice"
-        prefix: "Igniting"
-        suffix: "of the Impossible Flame"
+    any: []
     # weapon
     weapon: []
     reach: []
@@ -27,6 +18,12 @@ Fire:
       - text: "Soaks up heat from the sun all day, which its owner can release slowly as warmth through the night or all at once in a scorching burst"
         prefix: "Sun-Soaked"
         suffix: "of Stored Sunlight"
+      - text: "While active, its owner is immune to fire but loses all of their senses: sight, hearing, touch, taste and smell"
+        prefix: "Numbing"
+        suffix: "of Burning Silence"
+      - text: "Keeps its owner warm in any cold for as long as they want, but afterward they freeze for just as long, and the longer they used it, the worse the cold gets"
+        prefix:
+        suffix: "of Heat Debt"
     light_armor: []
     medium_armor: []
     heavy_armor: []
@@ -48,16 +45,31 @@ Fire:
         suffix: "of Stored Sunlight"
       - text: "Looking through the shimmering air above its flame shows the heat of everything on the other side, but anything cold doesn't show up at all"
         suffix: "of Warm Blood"
+      - text: "Once ever, its owner can set one thing up to the size of a wagon ablaze, even if it could never normally burn: a stone door, a suit of armor, a block of ice"
+        prefix: "Igniting"
+        suffix: "of the Impossible Flame"
     container: []
     focus:
       - text: "Heats up when anyone touching it tells a lie, and burns them if they keep going"
         prefix: "Accusing"
         suffix: "of Burning Deceit"
-    clothing: []
+      - text: "Once ever, its owner can set one thing up to the size of a wagon ablaze, even if it could never normally burn: a stone door, a suit of armor, a block of ice"
+        prefix: "Igniting"
+        suffix: "of the Impossible Flame"
+    clothing:
+      - text: "While active, its owner is immune to fire but loses all of their senses: sight, hearing, touch, taste and smell"
+        prefix: "Numbing"
+        suffix: "of Burning Silence"
+      - text: "Keeps its owner warm in any cold for as long as they want, but afterward they freeze for just as long, and the longer they used it, the worse the cold gets"
+        prefix:
+        suffix: "of Heat Debt"
     climbing: []
     trap: []
     camping:
       - text: "Soaks up heat from the sun all day, which its owner can release slowly as warmth through the night or all at once in a scorching burst"
         prefix: "Sun-Soaked"
         suffix: "of Stored Sunlight"
+      - text: "Keeps its owner warm in any cold for as long as they want, but afterward they freeze for just as long, and the longer they used it, the worse the cold gets"
+        prefix:
+        suffix: "of Heat Debt"
     utility: []

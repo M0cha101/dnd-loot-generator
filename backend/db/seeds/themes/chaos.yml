@@ -4,22 +4,7 @@
 
 Chaos:
   effects:
-    any:
-      - text: "Once a day, its owner can make all nearby kitchenware fly around at random, getting faster every few seconds until someone shouts 'ENOUGH'"
-        prefix: "Kitchen-Wrecking"
-        suffix: "of the Angry Chef"
-      - text: "On days of the month that are a prime number, all nearby animals go into a frenzy around its owner"
-        prefix:
-        suffix: "of the Indivisible"
-      - text: "Once a day, for 30 seconds, random things sprout from the ground around its owner; roll a d6 for each one's size, from Tiny (1) to Gargantuan (6)"
-        prefix: "Sprouting"
-        suffix: "of Chaotic Landscaping"
-      - text: "Once a day, its owner can spin 1d6 random creatures within 30 feet to face random directions"
-        prefix: "Dizzying"
-        suffix: "of Spinning"
-      - text: "Once a day, its owner can gain a bloodhound's sense of smell for 1 hour, but 1d100 Tiny creatures of a random kind appear around them"
-        prefix:
-        suffix: "of Surprise Little Ones"
+    any: []
     # weapon
     weapon: []
     reach: []
@@ -37,14 +22,35 @@ Chaos:
     # tool
     tool: []
     artisan: []
-    instrument: []
-    game: []
+    instrument:
+      - text: "Once a day, its owner can spin 1d6 random creatures within 30 feet to face random directions"
+        prefix: "Dizzying"
+        suffix: "of Spinning"
+    game:
+      - text: "On days of the month that are a prime number, all nearby animals go into a frenzy around its owner"
+        prefix:
+        suffix: "of the Indivisible"
     kit: []
     # gear
     gear: []
     light: []
     container: []
-    focus: []
+    focus:
+      - text: "On days of the month that are a prime number, all nearby animals go into a frenzy around its owner"
+        prefix:
+        suffix: "of the Indivisible"
+      - text: "Once a day, its owner can make all nearby kitchenware fly around at random, getting faster every few seconds until someone shouts 'ENOUGH'"
+        prefix: "Kitchen-Wrecking"
+        suffix: "of the Angry Chef"
+      - text: "Once a day, for 30 seconds, random things sprout from the ground around its owner; roll a d6 for each one's size, from Tiny (1) to Gargantuan (6)"
+        prefix: "Sprouting"
+        suffix: "of Chaotic Landscaping"
+      - text: "Once a day, its owner can spin 1d6 random creatures within 30 feet to face random directions"
+        prefix: "Dizzying"
+        suffix: "of Spinning"
+      - text: "Once a day, its owner can gain a bloodhound's sense of smell for 1 hour, but 1d100 Tiny creatures of a random kind appear around them"
+        prefix:
+        suffix: "of Surprise Little Ones"
     clothing:
       - text: "Keeps its wearer perfectly comfortable in any weather, but turns into a random outfit every morning"
         prefix: "Ever-Changing"

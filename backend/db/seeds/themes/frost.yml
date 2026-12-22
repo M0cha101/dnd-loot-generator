@@ -29,7 +29,7 @@ Frost:
     gear: []
     light: []
     container:
-      - text: "Any liquid poured into it freezes solid instantly, and stays frozen until it's taken out"
+      - text: "Anything put inside it freezes solid instantly, and stays frozen until it's taken out"
         prefix: "Flash-Freezing"
         suffix: "of Cold Storage"
     focus: []
