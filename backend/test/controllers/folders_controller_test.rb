@@ -57,6 +57,16 @@ class FoldersControllerTest < ActionDispatch::IntegrationTest
     assert_response :created
   end
 
+  test "a user_id in the body is ignored, so folders can't be made or moved into someone else's account" do
+    post "/api/folders", params: { folder: { name: "Gift", user_id: users(:two).id } }, as: :json
+    assert_response :created
+    folder = Folder.find(response.parsed_body["id"])
+    assert_equal users(:one), folder.user
+
+    patch "/api/folders/#{folder.id}", params: { folder: { user_id: users(:two).id } }, as: :json
+    assert_equal users(:one), folder.reload.user
+  end
+
   test "folder names can't be longer than 50 characters" do
     post "/api/folders", params: { folder: { name: "x" * 51 } }, as: :json
     assert_response :unprocessable_entity
