@@ -485,8 +485,8 @@ async function encode(listFile, m) {
   const video = ff(['-ss', `${m.start}`, '-t', (m.end - m.start).toFixed(2), '-i', master, '-vf', 'fade=t=in:st=0:d=0.3',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-tune', 'animation', '-pix_fmt', 'yuv420p',
     '-movflags', '+faststart', '-an', path.join(OUT, 'tour.mp4')])
-  // Poster: the first roll, zoomed out with no caption (the login page puts its own label in that corner)
-  const poster = ff(['-ss', `${m.gifAEnd - 0.05}`, '-i', master, '-frames:v', '1', '-q:v', '3', path.join(OUT, 'tour-poster.jpg')])
+  // Poster: the opening title card, once it has faded in
+  const poster = ff(['-ss', `${m.start + 1.5}`, '-i', master, '-frames:v', '1', '-q:v', '3', path.join(OUT, 'tour-poster.jpg')])
   // README GIF: the first roll, then saving an item and opening its folder, in about 18 seconds
   const a = m.gifAEnd - m.gifA
   const b = m.gifBEnd - m.gifB

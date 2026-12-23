@@ -19,7 +19,7 @@
         <div class="hero-text">
           <h1>Loot your players will actually remember.</h1>
           <p>
-            Strange magic items for tables that run on rule of cool. You get the item and what it
+            Fun magic items for tables that run on rule of cool. You get the item and what it
             does. You decide the stats.
           </p>
         </div>
@@ -34,7 +34,7 @@
         <div class="roll-header">
           <div>
             <h2 id="roll-title">Generate loot</h2>
-            <p>Eight items that do something fun. You decide the stats. No account needed.</p>
+            <p>Eight items that do something fun. You decide the stats.</p>
           </div>
           <Button
             label="Generate"
@@ -107,6 +107,8 @@
               playsinline
               aria-label="A one-minute tour of Loot Generator: rolling loot, saving an item to a folder, creating your own item, and searching the equipment list"
             />
+            <!-- The thumbnail as a plain image: some browsers skip a video's poster when nothing is preloaded -->
+            <img v-if="!tourStarted" class="tour-poster" src="/tour-poster.jpg" alt="" />
             <button
               v-if="!tourStarted"
               type="button"
@@ -269,8 +271,6 @@ function redirectTarget() {
 
 // *********** Lifecycle Hooks ***********
 onMounted(() => {
-  // Sent here from a page that needs a login (or a login that ran out): ask them to log in
-  if (route.query.redirect) openAuth('login')
   // Something to look at straight away; keeps the last roll if there is one
   if (items.value.length === 0) generate()
 })
@@ -597,6 +597,14 @@ h2 {
   width: 100%;
   aspect-ratio: 16 / 10;
   background: var(--app-surface-muted);
+}
+
+.tour-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .tour-play {

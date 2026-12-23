@@ -1,6 +1,6 @@
 # Loot Generator
 
-Strange, rule-light magic items for D&D tables that run on rule of cool, in the spirit of the Immovable Rod and the Bag of Holding.
+Fun, rule-light magic items for D&D tables that run on rule of cool, in the spirit of the Immovable Rod and the Bag of Holding.
 
 Each item is a piece of ordinary gear with one effect that says what it does, and its name comes from that effect: *Plate Armor of Heat Debt*, *Rod of the Pet Cemetery*, *Dice of the Equine Conspiracy*. There are no stat blocks, bonuses or rarities. The DM decides the numbers.
 
