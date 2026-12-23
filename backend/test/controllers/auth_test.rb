@@ -81,7 +81,15 @@ class AuthTest < ActionDispatch::IntegrationTest
     get "/api/base_items"
     assert_response :unauthorized
 
-    post "/api/generate"
+    post "/api/folders", params: { folder: { name: "Guest stash" } }, as: :json
     assert_response :unauthorized
+  end
+
+  test "guests can generate loot without logging in" do
+    post "/api/generate", as: :json
+
+    assert_response :success
+    assert_equal "classic", response.parsed_body["mode"]
+    assert_equal 2, response.parsed_body["items"].size # 2 base item fixtures
   end
 end

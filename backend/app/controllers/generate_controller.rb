@@ -1,4 +1,8 @@
 class GenerateController < ApplicationController
+  # Guests can roll too, so the login page lets visitors try it before signing up. Nothing is
+  # saved here, and rack-attack still limits how often one visitor can roll.
+  skip_before_action :require_login
+
   # POST /generate  { mode: "classic" | "ai" }
   # Returns freshly generated (unsaved) items, in the same shape the frontend's item cards use:
   #   { mode: "classic" | "ai", items: [...], notice: "..." or null }
