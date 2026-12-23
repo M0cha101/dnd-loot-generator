@@ -1,6 +1,6 @@
 <template>
-  <!-- The front door: the whole app needs a login, so everyone lands here first.
-       It also sells the app: a pitch, a short video tour, and how it works. -->
+  <!-- The front door for visitors who aren't logged in. Rolling loot comes first, so they can
+       try the app straight away; saving, creating and browsing need an account. -->
   <div class="login-page">
     <div class="login-inner">
       <header class="login-header">
@@ -9,7 +9,10 @@
           <img :src="logoUrl" alt="" class="brand-logo" width="38" height="38" />
           <span>Loot Generator</span>
         </div>
-        <a href="#auth" class="header-login">Log in</a>
+        <nav class="header-actions" aria-label="Account">
+          <Button label="Log in" variant="text" @click="openAuth('login')" />
+          <Button label="Sign up free" @click="openAuth('signup')" />
+        </nav>
       </header>
 
       <div class="hero">
@@ -26,8 +29,70 @@
         </div>
       </div>
 
-      <!-- The video tour and the login card sit side by side, the same height -->
-      <div class="showcase">
+      <!-- Try it: a real roll, no account needed -->
+      <section class="roll-card" aria-labelledby="roll-title">
+        <div class="roll-header">
+          <div>
+            <h2 id="roll-title">Generate loot</h2>
+            <p>Eight items that do something fun. You decide the stats. No account needed.</p>
+          </div>
+          <Button
+            label="Generate"
+            icon="pi pi-sparkles"
+            :loading="loading"
+            @click="generate(true)"
+          />
+        </div>
+
+        <div v-if="items.length" class="item-grid">
+          <ItemCard v-for="(item, index) in items" :key="index" :item="item">
+            <template #actions>
+              <Button
+                label="Save"
+                icon="pi pi-save"
+                size="small"
+                variant="text"
+                @click="askToSave(item)"
+              />
+            </template>
+          </ItemCard>
+        </div>
+        <!-- While the first roll loads -->
+        <div v-else class="item-grid" aria-hidden="true">
+          <Skeleton v-for="n in 8" :key="n" height="14rem" border-radius="12px" />
+        </div>
+
+        <!-- Once they've pressed Generate themselves, offer a way to keep what they roll -->
+        <Transition name="pop">
+          <div v-if="rolledOnce" class="keep-banner" role="region" aria-labelledby="keep-title">
+            <div class="keep-text">
+              <h3 id="keep-title">Want to save these for later?</h3>
+              <p>
+                Sign up to get your own folders, create your own items in this style, and browse
+                through the full 5e equipment list.
+              </p>
+              <ul class="keep-perks">
+                <li><i class="pi pi-folder" aria-hidden="true" />Folders for session prep</li>
+                <li><i class="pi pi-pencil" aria-hidden="true" />Write your own items</li>
+                <li><i class="pi pi-search" aria-hidden="true" />Browse 5e equipment</li>
+              </ul>
+            </div>
+            <div class="keep-actions">
+              <Button label="Sign up free" fluid @click="openAuth('signup')" />
+              <p>
+                Have an account?
+                <button type="button" class="link-button" @click="openAuth('login')">Log in</button>
+              </p>
+            </div>
+          </div>
+        </Transition>
+      </section>
+
+      <section class="tour-section" aria-labelledby="tour-title">
+        <div class="tour-heading">
+          <h2 id="tour-title">Take the one-minute tour</h2>
+          <p>Roll, save to a folder, create your own, and search the equipment list.</p>
+        </div>
         <figure class="tour">
           <div class="tour-bar" aria-hidden="true"><span /><span /><span /></div>
           <div class="tour-screen">
@@ -51,231 +116,147 @@
             >
               <i class="pi pi-play" aria-hidden="true" />
             </button>
+            <figcaption v-if="!tourStarted" class="tour-caption">
+              One-minute tour: roll, save, create
+            </figcaption>
           </div>
-          <figcaption v-if="!tourStarted" class="tour-caption">
-            One-minute tour: roll, save, create
-          </figcaption>
         </figure>
-
-        <section id="auth" class="login-card" aria-labelledby="login-title">
-          <h2 id="login-title">{{ mode === 'login' ? 'Welcome back' : 'Create your account' }}</h2>
-          <p class="login-subtitle">
-            {{
-              mode === 'login'
-                ? 'Log in to get back to your loot.'
-                : 'Free, and it only takes a minute.'
-            }}
-          </p>
-
-          <!-- Log in / Create account switch -->
-          <div class="mode-switch" role="tablist" aria-label="Log in or create an account">
-            <button
-              v-for="option in modeOptions"
-              :key="option.value"
-              type="button"
-              role="tab"
-              class="mode-tab"
-              :class="{ active: mode === option.value }"
-              :aria-selected="mode === option.value"
-              @click="switchMode(option.value)"
-            >
-              {{ option.label }}
-            </button>
-          </div>
-
-          <form class="login-form" novalidate @submit.prevent="submit">
-            <div class="field">
-              <label for="login-email">Email</label>
-              <InputText
-                id="login-email"
-                v-model="email"
-                type="email"
-                :maxlength="MAX_LENGTH.email"
-                autocomplete="email"
-                placeholder="you@example.com"
-                :invalid="!!errors.email"
-                fluid
-              />
-              <small v-if="errors.email" class="field-error">{{ errors.email }}</small>
-            </div>
-
-            <div class="field">
-              <!-- The length hint sits on the label's line, so switching tabs doesn't make the card jump -->
-              <div class="label-row">
-                <label for="login-password">Password</label>
-                <small v-if="mode === 'signup'" id="password-hint" class="field-hint">
-                  At least 8 characters
-                </small>
-              </div>
-              <!-- The eye button sits inside the right end of the box and shows or hides the password -->
-              <div class="password-box">
-                <InputPassword
-                  id="login-password"
-                  v-model="password"
-                  v-model:mask="passwordHidden"
-                  :autocomplete="mode === 'signup' ? 'new-password' : 'current-password'"
-                  :invalid="!!errors.password"
-                  :aria-describedby="mode === 'signup' ? 'password-hint' : undefined"
-                  fluid
-                />
-                <button
-                  type="button"
-                  class="reveal-button"
-                  :aria-label="passwordHidden ? 'Show password' : 'Hide password'"
-                  :aria-pressed="!passwordHidden"
-                  @click="passwordHidden = !passwordHidden"
-                >
-                  <i
-                    class="pi"
-                    :class="passwordHidden ? 'pi-eye' : 'pi-eye-slash'"
-                    aria-hidden="true"
-                  />
-                </button>
-              </div>
-              <small v-if="errors.password" class="field-error">{{ errors.password }}</small>
-            </div>
-
-            <Message v-if="errors.general" severity="error" size="small" variant="simple">{{
-              errors.general
-            }}</Message>
-
-            <Button
-              type="submit"
-              :label="mode === 'signup' ? 'Create account' : 'Log in'"
-              :loading="submitting"
-              size="large"
-              fluid
-            />
-          </form>
-          <p class="login-note">Free. No credit card, no ads.</p>
-        </section>
-      </div>
-
-      <section class="how" aria-labelledby="how-title">
-        <h2 id="how-title">How it works</h2>
-        <ol class="steps">
-          <li v-for="(step, index) in steps" :key="step.title">
-            <span class="step-number" aria-hidden="true">{{ index + 1 }}</span>
-            <div>
-              <h3>{{ step.title }}</h3>
-              <p>{{ step.text }}</p>
-            </div>
-          </li>
-        </ol>
       </section>
     </div>
+
+    <!-- Saving needs an account: explain, then offer to sign up -->
+    <Dialog
+      v-model:visible="saveDialogOpen"
+      modal
+      dismissableMask
+      :draggable="false"
+      header="Sign up to save your loot"
+      class="save-dialog"
+      :style="{ width: '28rem' }"
+      :breakpoints="{ '520px': '92vw' }"
+    >
+      <div class="save-body">
+        <p>
+          Saving items into folders needs an account, so they're waiting for you next session. It's
+          free and takes a minute.
+        </p>
+        <p>
+          Your roll stays right here, so you can save
+          <strong>{{ itemToSave?.name }}</strong> as soon as you're in.
+        </p>
+      </div>
+      <template #footer>
+        <div class="save-actions">
+          <Button label="Sign up free" fluid @click="openAuth('signup')" />
+          <Button
+            label="Not now"
+            severity="secondary"
+            outlined
+            fluid
+            @click="saveDialogOpen = false"
+          />
+          <p>
+            Already have an account?
+            <button type="button" class="link-button" @click="openAuth('login')">Log in</button>
+          </p>
+        </div>
+      </template>
+    </Dialog>
+
+    <!-- Log in / sign up -->
+    <Dialog
+      v-model:visible="authDialogOpen"
+      modal
+      dismissableMask
+      :draggable="false"
+      aria-labelledby="auth-title"
+      :pt="{ header: { style: 'justify-content: flex-end; padding-bottom: 0' } }"
+      :style="{ width: '26rem' }"
+      :breakpoints="{ '520px': '92vw' }"
+    >
+      <AuthForm
+        v-model:mode="authMode"
+        title-id="auth-title"
+        :has-roll="items.length > 0"
+        @done="afterLogin"
+      />
+    </Dialog>
   </div>
 </template>
 
 <script setup lang="ts">
 // *********** Load Libraries ************
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ApiError } from '@/services/api'
-import { MAX_LENGTH } from '@/config'
+import { storeToRefs } from 'pinia'
+import { useToast } from 'primevue/usetoast'
+import type { ItemCardData } from '@/types/item'
+import { errorMessage } from '@/services/api'
 import logoUrl from '@/assets/logo-chest.png'
 
 // *********** Load Stores ***************
-import { useAuthStore } from '@/stores/authStore'
+import { useGenerateStore } from '@/stores/generateStore'
 
 // *********** Load Components ***********
 import Button from 'primevue/button'
-import InputText from 'primevue/inputtext'
-import InputPassword from 'primevue/inputpassword'
-import Message from 'primevue/message'
-
-// *********** Types *********************
-type Mode = 'login' | 'signup'
-type FormErrors = { email?: string; password?: string; general?: string }
+import Dialog from 'primevue/dialog'
+import Skeleton from 'primevue/skeleton'
+import ItemCard from '@/components/ItemCard.vue'
+import AuthForm, { type AuthMode } from '@/components/AuthForm.vue'
 
 // *********** Variables *****************
 const route = useRoute()
 const router = useRouter()
-const auth = useAuthStore()
+const toast = useToast()
+const generateStore = useGenerateStore()
+const { items, loading } = storeToRefs(generateStore) // the same roll the Generate page shows
 
-const modeOptions: { label: string; value: Mode }[] = [
-  { label: 'Log in', value: 'login' },
-  { label: 'Create account', value: 'signup' },
-]
-const mode = ref<Mode>('login')
-const email = ref('')
-const password = ref('')
-const passwordHidden = ref(true) // false while the eye button is showing the password
-const errors = ref<FormErrors>({})
-const submitting = ref(false)
+const authDialogOpen = ref(false)
+const authMode = ref<AuthMode>('signup')
+const saveDialogOpen = ref(false)
+const itemToSave = ref<ItemCardData | null>(null)
+
+const rolledOnce = ref(false) // pressed Generate themselves (the roll on arrival doesn't count)
 
 const tourVideo = ref<HTMLVideoElement>()
 const tourStarted = ref(false) // until then, our own big play button covers the video
 
-const steps = [
-  {
-    title: 'Roll',
-    text: 'Eight items at once. Each is ordinary gear with one effect, and a name that comes from it.',
-  },
-  {
-    title: 'Keep the good ones',
-    text: "Save them into folders like Dragon's Hoard or Goblin Camp.",
-  },
-  {
-    title: 'Bring them to the table',
-    text: 'Browse the full equipment library or write your own, all in one place.',
-  },
-]
-
 // *********** Methods *******************
+async function generate(byHand = false) {
+  try {
+    await generateStore.generate()
+    if (byHand) rolledOnce.value = true
+  } catch (error) {
+    toast.add({
+      severity: 'error',
+      summary: 'Generate failed',
+      detail: errorMessage(error, 'Could not generate loot.'),
+      life: 4000,
+    })
+    console.error(error)
+  }
+}
+
+function askToSave(item: ItemCardData) {
+  itemToSave.value = item
+  saveDialogOpen.value = true
+}
+
+function openAuth(mode: AuthMode) {
+  saveDialogOpen.value = false
+  authMode.value = mode
+  authDialogOpen.value = true
+}
+
+// Logged in: on to the page they wanted, or Generate, where this roll is waiting to be saved
+async function afterLogin() {
+  authDialogOpen.value = false
+  await router.replace(redirectTarget())
+}
+
 function playTour() {
   tourStarted.value = true // shows the video's own controls from here on
   tourVideo.value?.play()
-}
-
-function switchMode(value: Mode) {
-  mode.value = value
-  errors.value = {}
-}
-
-async function submit() {
-  errors.value = checkForm()
-  if (Object.keys(errors.value).length) return
-
-  submitting.value = true
-  try {
-    if (mode.value === 'signup') await auth.signUp(email.value, password.value)
-    else await auth.logIn(email.value, password.value)
-    await router.replace(redirectTarget())
-  } catch (error) {
-    errors.value = errorsFrom(error)
-  } finally {
-    submitting.value = false
-  }
-}
-
-// Quick checks before asking the server; the server checks again either way
-function checkForm(): FormErrors {
-  const found: FormErrors = {}
-  if (!email.value.trim()) found.email = 'Enter your email.'
-  if (!password.value) found.password = 'Enter your password.'
-  else if (mode.value === 'signup' && password.value.length < 8)
-    found.password = 'Use at least 8 characters.'
-  return found
-}
-
-// Turns the backend's error into messages next to the right fields
-function errorsFrom(error: unknown): FormErrors {
-  if (!(error instanceof ApiError)) {
-    console.error(error)
-    return { general: "Couldn't reach the server. Try again in a moment." }
-  }
-  if (error.status === 401) return { general: 'That email and password don’t match an account.' }
-  if (error.status === 429)
-    return { general: 'Too many attempts. Wait a few minutes and try again.' }
-
-  // Sign-up validation errors look like { email: ["has already been taken"], password: [...] }
-  const data = (error.data ?? {}) as Record<string, string[]>
-  const found: FormErrors = {}
-  if (data.email?.length) found.email = `Email ${data.email[0]}.`
-  if (data.password?.length) found.password = `Password ${data.password[0]}.`
-  if (!found.email && !found.password) found.general = 'Something went wrong. Try again.'
-  return found
 }
 
 // Back to the page they were trying to open, but only pages on this site
@@ -285,12 +266,18 @@ function redirectTarget() {
     ? target
     : '/generate'
 }
+
+// *********** Lifecycle Hooks ***********
+onMounted(() => {
+  // Sent here from a page that needs a login (or a login that ran out): ask them to log in
+  if (route.query.redirect) openAuth('login')
+  // Something to look at straight away; keeps the last roll if there is one
+  if (items.value.length === 0) generate()
+})
 </script>
 
 <style scoped>
 .login-page {
-  position: relative;
-  overflow: hidden;
   min-height: 100vh;
   background-color: var(--app-surface-muted);
   /* A faint dot grid */
@@ -301,15 +288,16 @@ function redirectTarget() {
 .login-inner {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 1.75rem 2rem 4rem;
+  padding: 1.25rem 2rem 4rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 2.25rem;
+  gap: 2rem;
 }
 
 .login-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -330,15 +318,10 @@ function redirectTarget() {
   image-rendering: pixelated; /* keep the pixel art sharp instead of blurring it */
 }
 
-.header-login {
+.header-actions {
   display: flex;
   align-items: center;
-  min-height: 2.75rem;
-  padding: 0 0.5rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--app-accent);
-  text-decoration: none;
+  gap: 0.5rem;
 }
 
 .hero {
@@ -354,13 +337,13 @@ function redirectTarget() {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.875rem;
+  gap: 0.75rem;
 }
 
 h1 {
   margin: 0;
-  font-size: clamp(2.25rem, 5vw, 3.25rem);
-  line-height: 1.05;
+  font-size: clamp(2rem, 4.5vw, 2.875rem);
+  line-height: 1.08;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--app-text);
@@ -380,10 +363,10 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 7rem;
-  height: 7rem;
-  margin-right: 2.5rem;
-  border-radius: 28px;
+  width: 6.5rem;
+  height: 6.5rem;
+  margin-right: 2rem;
+  border-radius: 26px;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
   box-shadow: 0 12px 30px rgba(29, 78, 216, 0.14);
@@ -410,18 +393,177 @@ h1 {
   }
 }
 
-/* Video and login card in one row, stretched to the same height; stacked on phones */
-.showcase {
+h2 {
+  margin: 0;
+  font-weight: 700;
+  color: var(--app-text);
+}
+
+/* The roll: the first thing on the page */
+.roll-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.08);
+}
+
+.roll-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
-  gap: 2rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.roll-header h2 {
+  font-size: 1.625rem;
+}
+
+.roll-header p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--app-text-muted);
+}
+
+.item-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+/* Sign up to keep them, inside the roll card */
+.keep-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 14px;
+  background: var(--cat-blue-bg);
+  border: 1px solid color-mix(in srgb, var(--app-accent) 25%, transparent);
+}
+
+.keep-text {
+  flex: 999 1 30rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.keep-text h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--app-text);
+}
+
+.keep-text p {
+  margin: 0;
+  max-width: 40rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--cat-blue-fg);
+}
+
+.keep-perks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-accent);
+}
+
+.keep-perks li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.keep-actions {
+  flex: 1 1 13rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+/* Slides up into place when it first appears */
+.pop-enter-active {
+  transition:
+    opacity 0.3s ease,
+    translate 0.3s ease;
+}
+
+.pop-enter-from {
+  opacity: 0;
+  translate: 0 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pop-enter-active {
+    transition: none;
+  }
+}
+
+.keep-actions p,
+.save-actions p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--app-text-muted);
+  text-align: center;
+}
+
+.link-button {
+  min-height: 2.75rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--app-accent);
+  cursor: pointer;
+}
+
+.link-button:hover {
+  text-decoration: underline;
+}
+
+.link-button:focus-visible {
+  outline: 2px solid var(--p-primary-color);
+  outline-offset: 2px;
+}
+
+/* The video tour */
+.tour-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.tour-heading {
+  text-align: center;
+}
+
+.tour-heading h2 {
+  font-size: 1.375rem;
+}
+
+.tour-heading p {
+  margin: 0.25rem 0 0;
+  font-size: 0.9375rem;
+  color: var(--app-text-muted);
 }
 
 .tour {
-  position: relative;
-  flex: 999 1 35rem;
-  min-width: 0;
+  width: 100%;
   margin: 0;
   border-radius: 16px;
   overflow: hidden;
@@ -504,228 +646,42 @@ h1 {
   font-weight: 500;
 }
 
-.login-card {
-  flex: 1 1 21rem;
-  max-width: 25rem;
+/* The "sign up to save" dialog */
+.save-body {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 1.75rem;
-  box-sizing: border-box;
-  background: var(--app-surface);
-  border: 1px solid var(--app-border);
-  border-radius: 16px;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.1);
+  gap: 0.75rem;
 }
 
-.login-card h2 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--app-text);
-}
-
-.login-subtitle {
-  margin: 0.25rem 0 0;
-  font-size: 0.875rem;
-  color: var(--app-text-muted);
-}
-
-.login-note {
-  margin: 1rem 0 0;
-  font-size: 0.75rem;
-  color: var(--app-text-subtle);
-  text-align: center;
-}
-
-.how {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding-top: 0.5rem;
-}
-
-.how h2 {
-  margin: 0;
-  font-size: 1.375rem;
-  font-weight: 700;
-  color: var(--app-text);
-}
-
-.steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.steps li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.875rem;
-  padding: 1.25rem;
-  background: var(--app-surface);
-  border: 1px solid var(--app-border);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-}
-
-.step-number {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 10px;
-  background: var(--cat-blue-bg);
-  color: var(--app-accent);
-  font-size: 0.875rem;
-  font-weight: 700;
-}
-
-.steps h3 {
+.save-body p {
   margin: 0;
   font-size: 0.9375rem;
-  font-weight: 700;
-  color: var(--app-text);
+  line-height: 1.6;
+  color: var(--app-text-body);
 }
 
-.steps p {
-  margin: 0.125rem 0 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--app-text-muted);
+.save-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
 }
 
 @media (max-width: 760px) {
   .login-inner {
-    padding: 1.25rem 1rem 3rem;
+    padding: 1rem 1rem 3rem;
   }
 
-  .login-card {
-    max-width: none;
+  .roll-card {
+    padding: 1.25rem;
   }
 
-  .steps {
-    grid-template-columns: minmax(0, 1fr);
+  .keep-banner {
+    padding: 1rem;
   }
 
   .hero-chest {
     display: none;
   }
-}
-
-/* Two halves of a pill; the picked one is raised */
-.mode-switch {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.25rem;
-  margin: 1.25rem 0 1.25rem;
-  padding: 0.25rem;
-  border-radius: 10px;
-  background: var(--app-surface-sunken);
-}
-
-.mode-tab {
-  min-height: 2.5rem;
-  border: 0;
-  border-radius: 8px;
-  background: none;
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 500;
-  color: var(--app-text-muted);
-  cursor: pointer;
-}
-
-.mode-tab:hover {
-  color: var(--app-text);
-}
-
-.mode-tab.active {
-  background: var(--app-surface);
-  color: var(--app-text);
-  font-weight: 600;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
-}
-
-.mode-tab:focus-visible {
-  outline: 2px solid var(--p-primary-color);
-  outline-offset: 2px;
-}
-
-.login-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1.125rem;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-}
-
-label {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--app-text);
-}
-
-.password-box {
-  position: relative;
-}
-
-/* Leave room on the right so typing doesn't run under the eye button */
-.password-box :deep(input) {
-  padding-right: 2.75rem;
-}
-
-.reveal-button {
-  position: absolute;
-  top: 50%;
-  right: 0.25rem;
-  translate: 0 -50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--app-text-subtle);
-  cursor: pointer;
-}
-
-.reveal-button:hover {
-  color: var(--app-text);
-}
-
-.reveal-button:focus-visible {
-  outline: 2px solid var(--p-primary-color);
-  outline-offset: -2px;
-}
-
-.label-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-.field-hint {
-  color: var(--app-text-subtle);
-}
-
-.field-error {
-  color: var(--p-red-600);
-}
-
-.app-dark .field-error {
-  color: var(--p-red-400);
 }
 </style>

@@ -26,13 +26,16 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // Logging in keeps the last roll: it can only be a guest's roll from the login page (logging
+  // out clears it), and they log in to save it. Folders are cleared in case someone else was
+  // logged in on this tab.
   async function logIn(email: string, password: string) {
-    clearUserData() // in case someone else was logged in on this tab
+    useFolderStore().reset()
     user.value = await authService.logIn(email, password)
   }
 
   async function signUp(email: string, password: string) {
-    clearUserData()
+    useFolderStore().reset()
     user.value = await authService.signUp(email, password)
   }
 

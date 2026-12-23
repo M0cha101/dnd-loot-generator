@@ -96,9 +96,9 @@ html {
   scrollbar-gutter: stable;
 }
 
-/* ...except on the full-screen loading and login screens, which never scroll:
-   there the empty gutter would push their centered content to the left */
-html:has(.app-loading, .login-page) {
+/* ...except on the full-screen loading screen, which never scrolls:
+   there the empty gutter would push its centered content to the left */
+html:has(.app-loading) {
   scrollbar-gutter: auto;
 }
 
