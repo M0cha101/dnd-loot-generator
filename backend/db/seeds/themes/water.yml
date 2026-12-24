@@ -1,0 +1,37 @@
+# One theme. Format and allowed keys: README.md in this folder.
+
+Water:
+  effects:
+    any: []
+    # weapon
+    weapon: []
+    reach: []
+    thrown: []
+    heavy: []
+    ranged: []
+    blade: []
+    blunt: []
+    # armor
+    armor: []
+    light_armor: []
+    medium_armor: []
+    heavy_armor: []
+    shield: []
+    # tool
+    tool: []
+    artisan: []
+    instrument:
+      - text: "While it's being played, everyone who can hear it can walk on water, but they sink the moment the music stops"
+        suffix: "of Wavewalking"
+    game: []
+    kit: []
+    # gear
+    gear: []
+    light: []
+    container: []
+    focus: []
+    clothing: []
+    climbing: []
+    trap: []
+    camping: []
+    utility: []

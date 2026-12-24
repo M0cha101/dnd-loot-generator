@@ -28,7 +28,9 @@ Storm:
     # gear
     gear: []
     light: []
-    container: []
+    container:
+      - text: "Holds a storm's worth of wind that bursts out when it's opened, and once it starts, nobody can close it until it's empty"
+        suffix: "of Trapped Winds"
     focus: []
     clothing: []
     climbing: []

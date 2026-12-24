@@ -16,9 +16,6 @@ Cursed:
         suffix: "of No Escape"
     # weapon
     weapon:
-      - text: "Nearly impossible to break, but if it ever does, its owner gets buck teeth and large ears for 1 week"
-        prefix: "Hare-ful"
-        suffix: "of the Hare"
       - text: "Every so often it randomly locks in place midair and won't budge for a minute, no matter who's holding it or what it's attached to"
         prefix: "Stubborn"
         suffix: "of Bad Timing"
@@ -33,9 +30,6 @@ Cursed:
     blunt: []
     # armor
     armor:
-      - text: "Nearly impossible to break, but if it ever does, its owner gets buck teeth and large ears for 1 week"
-        prefix: "Hare-ful"
-        suffix: "of the Hare"
       - text: "Every so often it randomly locks in place midair and won't budge for a minute, no matter who's holding it or what it's attached to"
         prefix: "Stubborn"
         suffix: "of Bad Timing"
@@ -52,7 +46,6 @@ Cursed:
         prefix: "Unpleasant"
         suffix: "of Begrudging Excellence"
       - text: "Works incredibly well, but its owner becomes horrendously ugly whenever it's in use"
-        prefix:
         suffix: "of Ruined Portraits"
     artisan: []
     instrument: []
@@ -61,13 +54,14 @@ Cursed:
     # gear
     gear: []
     light: []
-    container: []
+    container:
+      - text: "Shrinks anyone who willingly climbs inside to fit, but they can't get out until someone else lets them out"
+        suffix: "of Dwindling Size"
     focus: []
-    clothing: []
+    clothing:
+      - text: "Makes whoever wears it look 40 years older, but they turn back to normal for as long as they're telling a lie"
+        suffix: "of Careful Words"
     climbing:
-      - text: "Nearly impossible to break, but if it ever does, its owner gets buck teeth and large ears for 1 week"
-        prefix: "Hare-ful"
-        suffix: "of the Hare"
       - text: "Every so often it randomly locks in place midair and won't budge for a minute, no matter who's holding it or what it's attached to"
         prefix: "Stubborn"
         suffix: "of Bad Timing"

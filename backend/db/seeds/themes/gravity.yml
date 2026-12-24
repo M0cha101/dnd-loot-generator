@@ -44,7 +44,11 @@ Gravity:
     gear: []
     light: []
     container: []
-    focus: []
+    focus:
+      - text: "Its owner can change the direction of gravity for one object that isn't alive, making it and any creature touching it fall in any direction for up to 25 feet before gravity returns to normal"
+        prefix: "Upending"
+      - text: "Folds any loose object it touches into a handheld cube that weighs just as much as before, and springs back to full size the instant anyone but its owner touches it"
+        prefix: "Springloading"
     clothing: []
     climbing: []
     trap:

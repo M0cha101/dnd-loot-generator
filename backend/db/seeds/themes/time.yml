@@ -28,7 +28,9 @@ Time:
     # gear
     gear: []
     light: []
-    container: []
+    container:
+      - text: "Time stops for anything inside while it's closed, and picks up right where it left off when it's opened"
+        prefix: "Pausing"
     focus: []
     clothing: []
     climbing: []

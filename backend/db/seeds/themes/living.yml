@@ -1,0 +1,37 @@
+# One theme. Format and allowed keys: README.md in this folder.
+
+Water:
+  effects:
+    any: []
+    # weapon
+    weapon: []
+    reach: []
+    thrown: []
+    heavy: []
+    ranged: []
+    blade: []
+    blunt: []
+    # armor
+    armor: []
+    light_armor: []
+    medium_armor: []
+    heavy_armor: []
+    shield: []
+    # tool
+    tool: []
+    artisan:
+      - text: "They have a mind of their own and move with a master's skill as long as someone's holding them, but they add their own touches to whatever is being made"
+        suffix: "of Creative Differences"
+    instrument: []
+    game: []
+    kit: []
+    # gear
+    gear: []
+    light: []
+    container: []
+    focus: []
+    clothing: []
+    climbing: []
+    trap: []
+    camping: []
+    utility: []
